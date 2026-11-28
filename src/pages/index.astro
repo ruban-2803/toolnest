@@ -2,7 +2,7 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 
 const title = "ToolNest — Free Online Tools for Everyday Work";
-const description = "Free online tools for text, JSON, CSV and image conversion. Count words, format text, and convert PNG, JPG, WEBP, CSV and JSON files in your browser.";
+const description = "Free online tools for text, JSON, YAML, XML, CSV, image conversion and PDF tasks. Format data, convert files and work privately in your browser.";
 ---
 <SiteLayout title={title} description={description}>
     <main>
@@ -10,7 +10,7 @@ const description = "Free online tools for text, JSON, CSV and image conversion.
         <div class="hero-copy">
           <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR EVERYDAY DIGITAL TOOLKIT</div>
           <h1>Get useful things<br /><span>done, simply.</span></h1>
-          <p class="hero-description">Free, practical tools for work, study and everyday life, including image and data converters. No account. No fuss.</p>
+          <p class="hero-description">Free, practical tools for work, study and everyday life, including data converters, image converters and PDF tools. No account. No fuss.</p>
           <div class="hero-actions">
             <a class="primary-button" href="#tools">Explore free tools <span aria-hidden="true">→</span></a>
             <span class="privacy-note"><span aria-hidden="true">✓</span> Works right in your browser</span>
@@ -49,7 +49,7 @@ const description = "Free online tools for text, JSON, CSV and image conversion.
       <section class="tools-section" id="tools">
         <div class="section-heading">
           <div><div class="eyebrow">THE TOOLKIT</div><h2>Small tools. <span>Big help.</span></h2></div>
-          <p>Choose a tool and get straight to work. Explore text utilities and browser-based file converters.</p>
+          <p>Choose a tool and get straight to work. Explore text utilities, PDF tools and browser-based file converters.</p>
         </div>
 
         <div class="tool-layout">
@@ -58,7 +58,7 @@ const description = "Free online tools for text, JSON, CSV and image conversion.
             <button class="tool-nav active" data-tool="counter"><span class="nav-icon nav-orange">Aa</span><span><b>Word counter</b><small>Count and measure text</small></span><span class="nav-arrow">›</span></button>
             <button class="tool-nav" data-tool="formatter"><span class="nav-icon nav-green">Tt</span><span><b>Text formatter</b><small>Clean and transform text</small></span><span class="nav-arrow">›</span></button>
             <button class="tool-nav" data-tool="json"><span class="nav-icon nav-blue">{ }</span><span><b>JSON formatter</b><small>Format and validate JSON</small></span><span class="nav-arrow">›</span></button>
-            <div class="sidebar-coming"><span class="coming-spark">✳</span><b>File converters</b><small>Convert images and data files privately in your browser.</small><a class="inline-link" href="#converters">Explore converters <span aria-hidden="true">→</span></a></div>
+            <div class="sidebar-coming"><span class="coming-spark">✳</span><b>PDF &amp; file tools</b><small>Create and edit PDFs, or convert image and data files privately in your browser.</small><a class="inline-link" href="#pdf-tools">Explore PDF tools <span aria-hidden="true">→</span></a></div>
           </aside>
 
           <div class="tool-workspace">
@@ -102,9 +102,22 @@ const description = "Free online tools for text, JSON, CSV and image conversion.
         </div>
       </section>
 
+      <section class="converters-section" id="pdf-tools" aria-labelledby="pdf-tools-heading">
+        <div class="section-heading">
+          <div><div class="eyebrow">PDF TOOLS</div><h2 id="pdf-tools-heading">Work with PDFs, <span>in your browser.</span></h2></div>
+          <p>Create PDFs from images, combine files, extract pages or rotate a document. Your files stay on your device.</p>
+        </div>
+        <div class="converter-grid">
+          <a class="converter-tile" href="/image-to-pdf"><span class="converter-format">IMAGES <span aria-hidden="true">→</span> PDF</span><strong>Images to PDF</strong><span>Arrange JPG, PNG and WEBP images into a single PDF.</span></a>
+          <a class="converter-tile" href="/merge-pdf"><span class="converter-format">PDF <span aria-hidden="true">+</span> PDF</span><strong>Merge PDF</strong><span>Combine multiple PDFs in the order you choose.</span></a>
+          <a class="converter-tile" href="/split-pdf"><span class="converter-format">PDF <span aria-hidden="true">↗</span> PAGES</span><strong>Split PDF</strong><span>Extract the page numbers or ranges you need.</span></a>
+          <a class="converter-tile" href="/rotate-pdf"><span class="converter-format">PDF <span aria-hidden="true">↻</span></span><strong>Rotate PDF</strong><span>Rotate all pages by 90°, 180° or 270°.</span></a>
+        </div>
+      </section>
+
       <section class="converters-section" id="converters" aria-labelledby="converters-heading">
         <div class="section-heading">
-          <div><div class="eyebrow">IMAGE &amp; DATA TOOLS</div><h2 id="converters-heading">Convert files, <span>right here.</span></h2></div>
+          <div><div class="eyebrow">IMAGE &amp; DATA CONVERTERS</div><h2 id="converters-heading">Convert files, <span>right here.</span></h2></div>
           <p>Convert popular image and data formats locally in your browser. Your files are never uploaded.</p>
         </div>
         <div class="converter-grid">
@@ -115,6 +128,15 @@ const description = "Free online tools for text, JSON, CSV and image conversion.
           <a class="converter-tile" href="/tools/webp-to-jpg/"><span class="converter-format">WEBP <span aria-hidden="true">→</span> JPG</span><strong>WEBP to JPG</strong><span>Convert WEBP images to widely compatible JPG files.</span></a>
           <a class="converter-tile" href="/tools/csv-to-json/"><span class="converter-format">CSV <span aria-hidden="true">→</span> JSON</span><strong>CSV to JSON</strong><span>Convert CSV rows into JSON objects, including quoted fields.</span></a>
           <a class="converter-tile" href="/tools/json-to-csv/"><span class="converter-format">JSON <span aria-hidden="true">→</span> CSV</span><strong>JSON to CSV</strong><span>Turn an array of JSON objects into an escaped CSV file.</span></a>
+        </div>
+        <div class="data-converter-listing" id="data-converters">
+          <div class="data-listing-heading"><h3>JSON, YAML &amp; XML converters</h3><p>Convert structured data in your browser, with clear rules for XML attributes, arrays and null values.</p></div>
+          <div class="converter-grid">
+            <a class="converter-tile" href="/json-to-yaml"><span class="converter-format">JSON <span aria-hidden="true">→</span> YAML</span><strong>JSON to YAML</strong><span>Validate JSON and turn it into readable YAML.</span></a>
+            <a class="converter-tile" href="/yaml-to-json"><span class="converter-format">YAML <span aria-hidden="true">→</span> JSON</span><strong>YAML to JSON</strong><span>Parse YAML safely and format it as JSON.</span></a>
+            <a class="converter-tile" href="/json-to-xml"><span class="converter-format">JSON <span aria-hidden="true">→</span> XML</span><strong>JSON to XML</strong><span>Choose an XML root name and preserve JSON value types.</span></a>
+            <a class="converter-tile" href="/xml-to-json"><span class="converter-format">XML <span aria-hidden="true">→</span> JSON</span><strong>XML to JSON</strong><span>Convert attributes, text and repeated elements to JSON.</span></a>
+          </div>
         </div>
       </section>
 

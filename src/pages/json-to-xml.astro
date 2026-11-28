@@ -1,0 +1,25 @@
+---
+import DataConverter from "../components/DataConverter.astro";
+---
+<DataConverter
+  title="JSON to XML Converter Online — Free & Private | ToolNest"
+  pageTitle="JSON to XML Converter"
+  description="Convert JSON objects and arrays to formatted XML in your browser. Choose a root element, preserve JSON value types, and download the XML locally."
+  format="json-to-xml"
+  eyebrow="FREE JSON CONVERTER"
+  inputLabel="JSON input"
+  inputPlaceholder={'Paste JSON, for example: {"name":"ToolNest","active":true}'}
+  outputLabel="XML output"
+  sampleInput={'{\n  "site": {\n    "name": "ToolNest",\n    "active": true,\n    "labels": ["useful", "private"],\n    "note": null\n  }\n}'}
+  sampleOutput={'<?xml version="1.0" encoding="UTF-8"?>\n<root tn:type="object" xmlns:tn="urn:toolnest:json">\n  <site tn:type="object">\n    <name tn:type="string">ToolNest</name>\n    <active tn:type="boolean">true</active>\n    <labels tn:type="array">\n      <item tn:type="string">useful</item>\n      <item tn:type="string">private</item>\n    </labels>\n    <note tn:null="true"></note>\n  </site>\n</root>'}
+  introduction="Validate JSON, then map its values to readable XML. Choose the root element name; the default is root. Special XML characters in text are escaped by the XML builder."
+  instructions={["Paste JSON into the input editor or load the example.", "Set the root XML element name if you do not want the default root.", "Select Convert, then copy the formatted XML or download a .xml file."]}
+  supported="Nested JSON objects, arrays, strings, finite numbers, booleans and null. Element names use ASCII letters or underscores first, followed by letters, numbers, dots, hyphens or underscores; unsupported JSON keys are reported instead of changed."
+  conventions="Each JSON object property becomes a child element. Arrays use a containing element with repeated item children; empty arrays and objects have explicit type markers. ToolNest XML uses the tn namespace to preserve JSON strings, numbers, booleans, arrays, objects and null values. Null is an empty element marked with the tn:null marker. These markers make ToolNest-generated XML round-trip more faithfully; ordinary XML has no inherent JSON types. XML to JSON includes the selected root element name as an outer JSON property."
+  faqs={[
+    { question: "How are JSON arrays represented?", answer: "An array is represented by its property element with one repeated item child per value. An empty array keeps an explicit array marker so it is distinct from an empty object." },
+    { question: "How is null represented?", answer: "A null value is emitted as an empty element carrying the tn:null=\"true\" marker. This differs from an empty string, which has a string type marker." },
+    { question: "Why can a JSON key be rejected?", answer: "XML element names have stricter rules than JSON keys. This converter reports keys that are not valid supported XML names rather than silently renaming or losing them." },
+    { question: "Are XML special characters escaped?", answer: "Yes. Characters such as ampersands and angle brackets in JSON string values are escaped by the XML builder." }
+  ]}
+/>

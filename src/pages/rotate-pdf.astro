@@ -1,0 +1,17 @@
+---
+import PdfTool from "../components/PdfTool.astro";
+---
+<PdfTool
+  title="Rotate PDF Pages Online for Free | ToolNest"
+  description="Rotate every page in a PDF by 90°, 180° or 270° and download the updated document. Your PDF stays on your device and is processed locally in your browser."
+  tool="rotate-pdf"
+  eyebrow="FREE PDF TOOL"
+  details="Correct a sideways or upside-down document by rotating all of its pages by 90°, 180° or 270°. The original page content is preserved; only page rotation is changed in the generated PDF."
+  instructions={["Select a PDF file and wait for the page count to appear.", "Choose a clockwise rotation angle: 90°, 180° or 270°.", "Select Rotate PDF to create the updated document.", "Download the rotated PDF."]}
+  supported="PDF files. Encrypted, corrupted or invalid PDFs cannot be processed."
+  faqs={[
+    { question: "Does rotating a page change its content?", answer: "The PDF page content is preserved. The page's rotation metadata is changed to display it at the selected angle." },
+    { question: "Can I rotate only selected pages?", answer: "This tool currently rotates all pages in the selected document by the same angle." },
+    { question: "Are my PDF pages uploaded?", answer: "No. The PDF is processed locally in your browser and is never uploaded to our servers." }
+  ]}
+/>

@@ -6,9 +6,13 @@ A lightweight, professional global utility website built with Astro. The first v
 - JSON formatter / validator
 - PNG, JPG, and WEBP image converters
 - CSV to JSON and JSON to CSV converters
+- JSON to YAML, YAML to JSON, JSON to XML and XML to JSON converters
+- Images to PDF, Merge PDF, Split PDF and Rotate PDF tools
 - About, privacy policy, and contact pages
 
-All tools run in the visitor's browser. The current implementation does not upload tool input or files to a server. Image conversions use the Canvas API; CSV conversions handle quoted fields, commas, escaped quotes, and embedded line breaks.
+All tools run in the visitor's browser. The implementation does not upload tool input or files to a server. Image conversions use the Canvas API; PDF creation and editing use pdf-lib; YAML and XML data conversion use js-yaml and fast-xml-parser.
+
+The XML converters use a documented ToolNest namespace to preserve JSON value types, arrays, empty objects and null values where possible. XML attributes become `@` properties, text mixed with attributes or child elements becomes `#text`, and repeated XML elements become arrays. General XML does not carry JSON types, and mixed-content ordering cannot be represented by this mapping.
 
 ## Requirements
 - Node.js 20.3.0+ (Node 22 LTS recommended)
@@ -49,9 +53,19 @@ toolnest/
 │   ├── layouts/
 │   │   └── SiteLayout.astro
 │   ├── components/
-│   │   └── FileConverter.astro
+│   │   ├── FileConverter.astro
+│   │   ├── DataConverter.astro
+│   │   └── PdfTool.astro
 │   ├── pages/
 │   │   ├── index.astro
+│   │   ├── json-to-yaml.astro
+│   │   ├── yaml-to-json.astro
+│   │   ├── json-to-xml.astro
+│   │   ├── xml-to-json.astro
+│   │   ├── image-to-pdf.astro
+│   │   ├── merge-pdf.astro
+│   │   ├── split-pdf.astro
+│   │   ├── rotate-pdf.astro
 │   │   ├── about.astro
 │   │   ├── contact.astro
 │   │   ├── privacy.astro
@@ -64,7 +78,10 @@ toolnest/
 │   │       ├── csv-to-json.astro
 │   │       └── json-to-csv.astro
 │   ├── scripts/
-│   │   └── file-converters.js
+│   │   ├── file-converters.js
+│   │   ├── data-converter-ui.js
+│   │   ├── data-converters.js
+│   │   └── pdf-tools.js
 │   └── styles/
 │       └── global.css
 ├── tests/

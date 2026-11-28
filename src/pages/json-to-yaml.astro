@@ -1,0 +1,23 @@
+---
+import DataConverter from "../components/DataConverter.astro";
+---
+<DataConverter
+  title="JSON to YAML Converter Online — Free & Private | ToolNest"
+  pageTitle="JSON to YAML Converter"
+  description="Convert valid JSON into readable YAML online. Validate, copy, or download the result; your data is processed locally and never uploaded."
+  format="json-to-yaml"
+  eyebrow="FREE JSON CONVERTER"
+  inputLabel="JSON input"
+  inputPlaceholder={'Paste JSON, for example: {"name":"ToolNest","active":true}'}
+  outputLabel="YAML output"
+  sampleInput={'{\n  "site": {\n    "name": "ToolNest",\n    "languages": ["English", "தமிழ்"],\n    "active": true,\n    "visits": 1200,\n    "note": null\n  }\n}'}
+  sampleOutput={'site:\n  name: ToolNest\n  languages:\n    - English\n    - தமிழ்\n  active: true\n  visits: 1200\n  note: null\n'}
+  introduction="This JSON to YAML converter checks your input with a JSON parser before producing readable YAML. Objects, arrays, strings, numbers, booleans and null values are supported."
+  instructions={["Paste or type JSON into the input editor, or choose Load sample input.", "Select Convert. Invalid JSON is reported before any YAML is generated.", "Copy the YAML result or download it as a .yaml file."]}
+  supported="JSON objects, nested objects, arrays (including empty arrays), strings, numbers, booleans and null values. Non-finite numeric values are rejected rather than silently changed."
+  faqs={[
+    { question: "Is my JSON uploaded?", answer: "No. Parsing, conversion and file generation run in your browser. The converter does not send your input to a ToolNest server." },
+    { question: "What happens if my JSON is invalid?", answer: "The converter displays the JSON parser's syntax error and does not create an output file. Correct the input and convert again." },
+    { question: "Are YAML custom tags executed?", answer: "No. JSON to YAML only emits standard YAML values from parsed JSON; it does not evaluate code or custom tags." }
+  ]}
+/>

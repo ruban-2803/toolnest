@@ -1,0 +1,17 @@
+---
+import PdfTool from "../components/PdfTool.astro";
+---
+<PdfTool
+  title="Images to PDF — Create a PDF from Images | ToolNest"
+  description="Turn JPG, JPEG, PNG and WEBP images into one PDF. Reorder and remove images, choose A4 or image-sized pages, and create your PDF privately in your browser."
+  tool="images-to-pdf"
+  eyebrow="FREE IMAGE & PDF TOOL"
+  details="Combine multiple JPG, JPEG, PNG or WEBP images into a single PDF document. Arrange the pages before conversion and choose standard A4 pages or a page fitted to each image. Image conversion happens on your device."
+  instructions={["Select one or more JPG, JPEG, PNG or WEBP images.", "Use the arrow controls to put the images in your preferred page order, or remove any image.", "Choose Portrait or Landscape for A4 pages, then choose A4 or Fit to Image.", "Select Create PDF and download the finished document."]}
+  supported="JPG, JPEG, PNG and WEBP images. The output is a standard PDF file."
+  faqs={[
+    { question: "Can I combine multiple images into one PDF?", answer: "Yes. Each selected image becomes a page in the same PDF, in the order shown in the selection list." },
+    { question: "What does Fit to Image mean?", answer: "Each PDF page uses the dimensions of its image rather than standard A4 dimensions." },
+    { question: "Are my images uploaded?", answer: "No. Images are decoded and the PDF is created locally in your browser; the files are not uploaded to our servers." }
+  ]}
+/>

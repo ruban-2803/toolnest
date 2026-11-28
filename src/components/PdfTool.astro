@@ -1,0 +1,100 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+interface FAQ {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  tool: "images-to-pdf" | "merge-pdf" | "split-pdf" | "rotate-pdf";
+  eyebrow: string;
+  details: string;
+  instructions: string[];
+  supported: string;
+  faqs: FAQ[];
+}
+
+const { title, description, tool, eyebrow, details, instructions, supported, faqs } = Astro.props;
+const isImages = tool === "images-to-pdf";
+const isMerge = tool === "merge-pdf";
+const isSplit = tool === "split-pdf";
+const inputId = `${tool}-files`;
+const accept = isImages ? "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" : "application/pdf,.pdf";
+const multiple = isImages || isMerge;
+---
+<SiteLayout title={title} description={description}>
+  <main class="content-page converter-page pdf-tool-page">
+    <header class="page-hero">
+      <div class="eyebrow">{eyebrow}</div>
+      <h1>{tool === "images-to-pdf" ? "Images to PDF" : tool === "merge-pdf" ? "Merge PDF files" : tool === "split-pdf" ? "Split PDF pages" : "Rotate PDF pages"}</h1>
+      <p>{description}</p>
+    </header>
+
+    <section class="content-card converter-card pdf-tool-card" data-pdf-tool={tool} aria-label={title}>
+      <label class="field-label" for={inputId}>{multiple ? "Choose files" : "Choose a PDF file"}</label>
+      <input id={inputId} class="converter-input" type="file" accept={accept} multiple={multiple} />
+
+      {isImages && <div class="pdf-options">
+        <div><label class="field-label" for="image-pdf-orientation">Page orientation</label>
+          <select id="image-pdf-orientation" data-orientation><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+        </div>
+        <div><label class="field-label" for="image-pdf-size">Page size</label>
+          <select id="image-pdf-size" data-page-size><option value="a4">A4</option><option value="fit">Fit to image</option></select>
+        </div>
+      </div>}
+
+      {isSplit && <div class="pdf-options pdf-single-option">
+        <div><label class="field-label" for="split-page-ranges">Pages to extract</label>
+          <input id="split-page-ranges" class="pdf-text-input" type="text" data-page-ranges placeholder="For example: 1-3, 5" inputmode="numeric" />
+          <small class="pdf-hint">Use page numbers or ranges separated by commas. Page numbers start at 1.</small>
+        </div>
+      </div>}
+
+      {tool === "rotate-pdf" && <div class="pdf-options pdf-single-option">
+        <div><label class="field-label" for="rotate-degrees">Rotate all pages by</label>
+          <select id="rotate-degrees" data-rotation><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select>
+        </div>
+      </div>}
+
+      <div class="pdf-page-count" data-page-count aria-live="polite"></div>
+      <div class:list={["pdf-file-list", { "pdf-image-list": isImages }]} data-file-list aria-label={isImages ? "Selected image order" : "Selected PDF files"}></div>
+      <p class="pdf-order-hint" data-order-hint hidden>Use the arrow buttons to change the order.</p>
+
+      <div class="converter-actions">
+        <button class="small-primary" type="button" data-process>{isImages ? "Create PDF" : isMerge ? "Merge PDFs" : isSplit ? "Extract pages" : "Rotate PDF"}</button>
+        <a class="small-primary download-result" data-download hidden>Download PDF</a>
+        <button class="format-button pdf-reset" type="button" data-reset>Reset</button>
+      </div>
+      <p class="converter-status" data-status role="status" aria-live="polite">Choose {multiple ? (isImages ? "one or more images" : "two or more PDF files") : "a PDF file"} to get started.</p>
+      <p class="converter-privacy">Files are processed locally in your browser and are never uploaded to our servers.</p>
+    </section>
+
+    <section class="converter-details">
+      <h2>About this tool</h2>
+      <p>{details}</p>
+      <h2>How to use it</h2>
+      <ol>{instructions.map((instruction) => <li>{instruction}</li>)}</ol>
+      <h2>Supported files</h2>
+      <p>{supported}</p>
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+      <h2>More browser tools</h2>
+      <ul class="pdf-related">
+        <li><a href="/image-to-pdf">Images to PDF</a></li>
+        <li><a href="/merge-pdf">Merge PDF</a></li>
+        <li><a href="/split-pdf">Split PDF</a></li>
+        <li><a href="/rotate-pdf">Rotate PDF</a></li>
+        <li><a href="/tools/png-to-jpg/">PNG to JPG</a></li>
+        <li><a href="/tools/jpg-to-png/">JPG to PNG</a></li>
+      </ul>
+      <a class="inline-link" href="/#converters">Explore all file converters <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+</SiteLayout>
+
+<script>
+  import "../scripts/pdf-tools.js";
+</script>

@@ -1,0 +1,23 @@
+---
+import DataConverter from "../components/DataConverter.astro";
+---
+<DataConverter
+  title="YAML to JSON Converter Online — Free & Private | ToolNest"
+  pageTitle="YAML to JSON Converter"
+  description="Parse YAML and convert it to indented JSON in your browser. Nested data and common YAML values are supported, with useful line-based errors."
+  format="yaml-to-json"
+  eyebrow="FREE YAML CONVERTER"
+  inputLabel="YAML input"
+  inputPlaceholder={'Paste YAML, for example:\nname: ToolNest\nactive: true'}
+  outputLabel="JSON output"
+  sampleInput={'site:\n  name: ToolNest\n  languages:\n    - English\n    - தமிழ்\n  active: true\n  visits: 1200\n  note: null\n'}
+  sampleOutput={'{\n  "site": {\n    "name": "ToolNest",\n    "languages": [\n      "English",\n      "தமிழ்"\n    ],\n    "active": true,\n    "visits": 1200,\n    "note": null\n  }\n}'}
+  introduction="Parse YAML and inspect the resulting JSON before copying or downloading it. The safe JSON-compatible YAML schema supports common data values without enabling custom JavaScript tags."
+  instructions={["Paste YAML into the input editor or load the example.", "Select Convert to parse and format the YAML as indented JSON.", "If parsing fails, check the reported line and correct the YAML before trying again.", "Copy the JSON or download it as a .json file."]}
+  supported="Nested mappings and sequences, quoted and plain strings, numbers, booleans, null values, and empty objects or arrays. YAML custom tags are not enabled; YAML aliases are subject to parser safety limits."
+  faqs={[
+    { question: "Can YAML tags run code in this converter?", answer: "No. The converter uses js-yaml's JSON-compatible schema, which rejects custom tags instead of constructing or executing application-specific objects." },
+    { question: "Why does an error include a line number?", answer: "The YAML parser reports the source location for syntax errors when available. The converter includes that line number to help locate the problem." },
+    { question: "How are YAML dates and empty documents represented?", answer: "Values are interpreted using the JSON-compatible YAML schema. An empty YAML document is converted to JSON null; quote a value when it should remain a string." }
+  ]}
+/>

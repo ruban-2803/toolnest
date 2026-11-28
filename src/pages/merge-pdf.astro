@@ -1,0 +1,17 @@
+---
+import PdfTool from "../components/PdfTool.astro";
+---
+<PdfTool
+  title="Merge PDF Files Online for Free | ToolNest"
+  description="Merge multiple PDF files into one document. Reorder or remove files before combining them; PDF processing stays local in your browser."
+  tool="merge-pdf"
+  eyebrow="FREE PDF TOOL"
+  details="Combine several PDF documents into one file in the order you choose. This browser-based PDF merger checks each input while processing and reports files that are invalid, encrypted or corrupted."
+  instructions={["Select at least two PDF files from your device.", "Use the up and down controls to arrange their order, or remove a file.", "Select Merge PDFs and wait for the local merge to finish.", "Download the combined PDF."]}
+  supported="PDF files. Encrypted or damaged PDFs may not be readable and are reported with a useful error."
+  faqs={[
+    { question: "Can I change the order of the merged PDFs?", answer: "Yes. Use the up and down controls next to each filename to set the order before merging." },
+    { question: "Are PDFs sent to a server?", answer: "No. The selected files are read and merged in your browser and are never uploaded to our servers." },
+    { question: "Why did a PDF fail to merge?", answer: "The file may be damaged, encrypted with a password, or not actually be a PDF. Try opening it in a PDF reader and selecting an unprotected valid PDF." }
+  ]}
+/>

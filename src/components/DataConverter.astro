@@ -1,0 +1,107 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+interface FAQ {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  title: string;
+  pageTitle: string;
+  description: string;
+  format: "json-to-yaml" | "yaml-to-json" | "json-to-xml" | "xml-to-json";
+  eyebrow: string;
+  inputLabel: string;
+  inputPlaceholder: string;
+  outputLabel: string;
+  sampleInput: string;
+  sampleOutput: string;
+  introduction: string;
+  instructions: string[];
+  supported: string;
+  conventions?: string;
+  faqs: FAQ[];
+}
+
+const {
+  title, pageTitle, description, format, eyebrow, inputLabel, inputPlaceholder,
+  outputLabel, sampleInput, sampleOutput, introduction, instructions, supported,
+  conventions, faqs
+} = Astro.props;
+const isXML = format.endsWith("xml");
+const rootName = "root";
+const extension = format === "json-to-yaml" ? "yaml" : format === "json-to-xml" ? "xml" : "json";
+const otherDirection = format === "json-to-yaml" ? { href: "/yaml-to-json", label: "YAML to JSON" }
+  : format === "yaml-to-json" ? { href: "/json-to-yaml", label: "JSON to YAML" }
+    : format === "json-to-xml" ? { href: "/xml-to-json", label: "XML to JSON" }
+      : { href: "/json-to-xml", label: "JSON to XML" };
+---
+<SiteLayout title={title} description={description}>
+  <main class="content-page converter-page data-converter-page">
+    <header class="page-hero">
+      <div class="eyebrow">{eyebrow}</div>
+      <h1>{pageTitle}</h1>
+      <p>{description}</p>
+    </header>
+
+    <section class="content-card converter-card data-converter-card" data-data-converter={format} data-root-name={rootName} data-extension={extension} data-sample-input={sampleInput}>
+      <div class="data-editor-grid">
+        <div>
+          <label class="field-label" for={`${format}-input`}>{inputLabel}</label>
+          <textarea id={`${format}-input`} class="tool-textarea code-textarea data-editor" data-input placeholder={inputPlaceholder} spellcheck="false" autocapitalize="off"></textarea>
+        </div>
+        <div>
+          <label class="field-label" for={`${format}-output`}>{outputLabel}</label>
+          <textarea id={`${format}-output`} class="tool-textarea code-textarea data-editor" data-output placeholder="Your converted result will appear here." spellcheck="false" readonly></textarea>
+        </div>
+      </div>
+      {format === "json-to-xml" && <div class="xml-root-option">
+        <label class="field-label" for={`${format}-root`}>Root XML element name</label>
+        <input id={`${format}-root`} class="pdf-text-input" type="text" data-root value={rootName} maxlength="80" spellcheck="false" />
+      </div>}
+      <div class="data-converter-actions">
+        <button class="small-primary" type="button" data-convert>Convert</button>
+        <button class="format-button" type="button" data-copy>Copy output</button>
+        <a class="format-button data-download" data-download hidden>Download .{extension}</a>
+        <button class="format-button" type="button" data-reset>Clear / reset</button>
+        <a class="text-button data-swap" href={otherDirection.href}>Swap direction: {otherDirection.label} ↗</a>
+      </div>
+      <button class="text-button data-sample-button" type="button" data-sample>Load sample input</button>
+      <p class="converter-status" data-status role="status" aria-live="polite">Paste or type {inputLabel} to get started. Your data stays in this browser.</p>
+      <p class="converter-privacy">Conversion happens locally in your browser. Your input is never uploaded.</p>
+    </section>
+
+    <article class="converter-details data-converter-details">
+      <h2>About this converter</h2>
+      <p>{introduction}</p>
+      {conventions && <div class="data-conventions"><h2>Conversion conventions</h2><p>{conventions}</p></div>}
+      <h2>How to use it</h2>
+      <ol>{instructions.map((instruction) => <li>{instruction}</li>)}</ol>
+      <h2>Supported data</h2>
+      <p>{supported}</p>
+      <h2>Conversion example</h2>
+      <div class="data-example-grid">
+        <div><h3>{inputLabel}</h3><pre><code>{sampleInput}</code></pre></div>
+        <div><h3>{outputLabel}</h3><pre><code>{sampleOutput}</code></pre></div>
+      </div>
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+      <h2>Related tools</h2>
+      <ul class="pdf-related">
+        <li><a href="/json-to-yaml">JSON to YAML</a></li>
+        <li><a href="/yaml-to-json">YAML to JSON</a></li>
+        <li><a href="/json-to-xml">JSON to XML</a></li>
+        <li><a href="/xml-to-json">XML to JSON</a></li>
+        <li><a href="/tools/csv-to-json/">CSV to JSON</a></li>
+        <li><a href="/tools/json-to-csv/">JSON to CSV</a></li>
+        <li><a href="/#tools">JSON formatter</a></li>
+      </ul>
+      <a class="inline-link" href="/#converters">Explore all converters <span aria-hidden="true">→</span></a>
+    </article>
+  </main>
+</SiteLayout>
+
+<script>
+  import "../scripts/data-converter-ui.js";
+</script>
