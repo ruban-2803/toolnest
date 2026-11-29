@@ -24,8 +24,20 @@ const isSplit = tool === "split-pdf";
 const inputId = `${tool}-files`;
 const accept = isImages ? "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" : "application/pdf,.pdf";
 const multiple = isImages || isMerge;
+const pageTitle = isImages ? "Images to PDF" : isMerge ? "Merge PDF Files" : isSplit ? "Split PDF" : "Rotate PDF Pages";
+const relatedTools = isImages
+  ? [
+      { href: "/merge-pdf/", label: "Merge PDF files" },
+      { href: "/split-pdf/", label: "Split PDF pages" },
+      { href: "/rotate-pdf/", label: "Rotate PDF pages" }
+    ]
+  : [
+      { href: "/image-to-pdf/", label: "Images to PDF" },
+      { href: isMerge ? "/split-pdf/" : "/merge-pdf/", label: isMerge ? "Split PDF pages" : "Merge PDF files" },
+      { href: isMerge ? "/rotate-pdf/" : "/tools/png-to-jpg/", label: isMerge ? "Rotate PDF pages" : "PNG to JPG" }
+    ];
 ---
-<SiteLayout title={title} description={description}>
+<SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page pdf-tool-page">
     <header class="page-hero">
       <div class="eyebrow">{eyebrow}</div>
@@ -82,14 +94,7 @@ const multiple = isImages || isMerge;
       <h2>Frequently asked questions</h2>
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
       <h2>More browser tools</h2>
-      <ul class="pdf-related">
-        <li><a href="/image-to-pdf">Images to PDF</a></li>
-        <li><a href="/merge-pdf">Merge PDF</a></li>
-        <li><a href="/split-pdf">Split PDF</a></li>
-        <li><a href="/rotate-pdf">Rotate PDF</a></li>
-        <li><a href="/tools/png-to-jpg/">PNG to JPG</a></li>
-        <li><a href="/tools/jpg-to-png/">JPG to PNG</a></li>
-      </ul>
+      <ul class="pdf-related">{relatedTools.map((related) => <li><a href={related.href}>{related.label}</a></li>)}</ul>
       <a class="inline-link" href="/#converters">Explore all file converters <span aria-hidden="true">→</span></a>
     </section>
   </main>

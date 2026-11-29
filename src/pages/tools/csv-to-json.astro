@@ -1,6 +1,27 @@
 ---
 import FileConverter from "../../components/FileConverter.astro";
-const title = "CSV to JSON Converter — Free Online Data Tool | ToolNest";
-const description = "Convert CSV files to formatted JSON online for free. Handles quoted fields, commas, and line breaks privately in your browser.";
+const title = "CSV to JSON Converter Online - Free Data Converter | ToolNest";
+const description = "Convert a CSV table with a header row into formatted JSON objects. Quoted commas, escaped quotes, and embedded line breaks are handled in your browser.";
 ---
-<FileConverter title={title} description={description} format="csv-to-json" accepted="text/csv,.csv" fileLabel="CSV" details="Convert a CSV table with a header row into an array of JSON objects. Quoted commas, escaped quotes, and line breaks inside fields are supported." />
+<FileConverter
+  title={title}
+  pageTitle="CSV to JSON Converter"
+  description={description}
+  format="csv-to-json"
+  accepted="text/csv,.csv"
+  fileLabel="CSV"
+  details="This CSV to JSON converter treats the first row as object keys and creates one JSON object for each following row. It handles quoted fields, commas inside quotes, escaped double quotes, and line breaks inside quoted fields."
+  supported="CSV text with a header row. Fields are separated by commas; use quotes to include commas, quotes, or line breaks inside a field. Data is parsed and converted in your browser."
+  instructions={["Choose a CSV file containing a header row.", "Select Convert file to parse the rows into a JSON array.", "Use Download converted file to save the JSON output."]}
+  faqs={[
+    { question: "Does the first CSV row become JSON keys?", answer: "Yes. Each value in the first row is used as a property name for objects created from the remaining rows." },
+    { question: "Are commas inside quoted fields supported?", answer: "Yes. Commas and line breaks inside properly quoted fields are treated as part of the field value. Double quotes inside a quoted field must be escaped as two quotes." },
+    { question: "Is the CSV uploaded for conversion?", answer: "No. The file is read and parsed in your browser; its contents are not sent to ToolNest." }
+  ]}
+  relatedTools={[
+    { href: "/tools/json-to-csv/", label: "JSON to CSV" },
+    { href: "/json-to-yaml/", label: "JSON to YAML" },
+    { href: "/yaml-to-json/", label: "YAML to JSON" },
+    { href: "/#tools", label: "JSON Formatter" }
+  ]}
+/>

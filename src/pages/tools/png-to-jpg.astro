@@ -1,6 +1,27 @@
 ---
 import FileConverter from "../../components/FileConverter.astro";
-const title = "PNG to JPG Converter — Free Online Image Tool | ToolNest";
-const description = "Convert PNG images to JPG online for free. Transparent areas are filled with white, and your image is processed privately in your browser.";
+const title = "PNG to JPG Converter Online - Free Image Converter | ToolNest";
+const description = "Convert PNG images to JPG in your browser. The converter creates a downloadable JPEG, filling transparent areas with white; your image is not uploaded.";
 ---
-<FileConverter title={title} description={description} format="png-to-jpg" accepted="image/png,.png" fileLabel="PNG" details="Convert PNG images to compact JPG files using your browser's Canvas API. No image data is uploaded." />
+<FileConverter
+  title={title}
+  pageTitle="PNG to JPG Converter"
+  description={description}
+  format="png-to-jpg"
+  accepted="image/png,.png"
+  fileLabel="PNG"
+  details="This PNG to JPG converter decodes the selected PNG and re-encodes it as a JPEG image using the browser's Canvas API. JPEG does not support transparency, so transparent pixels are rendered on a white background."
+  supported="PNG input images and JPG/JPEG output. The browser handles the conversion on your device; JPEG is a lossy format, so some image detail may change."
+  instructions={["Choose a PNG image from your device.", "Select Convert file and wait for the JPG result to be created.", "Choose Download converted file to save the JPEG to your device."]}
+  faqs={[
+    { question: "What happens to transparent areas in my PNG?", answer: "JPG does not support transparency. Transparent areas are filled with white in the converted image." },
+    { question: "Is the PNG uploaded?", answer: "No. The image is read and converted in your browser; the file is not sent to ToolNest." },
+    { question: "Can I convert the JPG back to PNG?", answer: "Yes. Use the JPG to PNG converter, although converting a JPEG to PNG cannot restore detail already lost during JPEG compression." }
+  ]}
+  relatedTools={[
+    { href: "/tools/jpg-to-png/", label: "JPG to PNG" },
+    { href: "/tools/png-to-webp/", label: "PNG to WEBP" },
+    { href: "/tools/jpg-to-webp/", label: "JPG to WEBP" },
+    { href: "/tools/webp-to-jpg/", label: "WEBP to JPG" }
+  ]}
+/>

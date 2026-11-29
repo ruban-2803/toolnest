@@ -1,6 +1,27 @@
 ---
 import FileConverter from "../../components/FileConverter.astro";
-const title = "JPG to WEBP Converter — Free Online Image Tool | ToolNest";
-const description = "Convert JPG and JPEG images to WEBP online for free using your browser. Your images stay on your device.";
+const title = "JPG to WEBP Converter Online - Free Image Converter | ToolNest";
+const description = "Convert JPG or JPEG images to WEBP online in your browser. Save a WEBP version locally; your original image is not uploaded.";
 ---
-<FileConverter title={title} description={description} format="jpg-to-webp" accepted="image/jpeg,.jpg,.jpeg" fileLabel="JPG or JPEG" details="Convert JPG and JPEG pictures to WEBP using the browser's built-in Canvas image encoder." />
+<FileConverter
+  title={title}
+  pageTitle="JPG to WEBP Converter"
+  description={description}
+  format="jpg-to-webp"
+  accepted="image/jpeg,.jpg,.jpeg"
+  fileLabel="JPG or JPEG"
+  details="The browser decodes your JPEG, draws it to a canvas, then encodes a WEBP image. WEBP can be useful where your apps or websites support it; compare the result before replacing your original."
+  supported="JPG/JPEG input and WEBP output in browsers with Canvas WEBP encoding support. Conversion happens on your device."
+  instructions={["Select a JPG or JPEG image.", "Choose Convert file to generate its WEBP version.", "Select Download converted file and save the result."]}
+  faqs={[
+    { question: "Can I use a JPEG file with a .jpg extension?", answer: "Yes. JPG and JPEG are the same image format, and both file extensions are accepted." },
+    { question: "Does WEBP always make the file smaller?", answer: "Not necessarily. The output size depends on the source image and browser encoder. Check the downloaded file before using it." },
+    { question: "Are my photos uploaded?", answer: "No. The image is converted in your browser and is not sent to ToolNest." }
+  ]}
+  relatedTools={[
+    { href: "/tools/jpg-to-png/", label: "JPG to PNG" },
+    { href: "/tools/png-to-jpg/", label: "PNG to JPG" },
+    { href: "/tools/png-to-webp/", label: "PNG to WEBP" },
+    { href: "/tools/webp-to-jpg/", label: "WEBP to JPG" }
+  ]}
+/>

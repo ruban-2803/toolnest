@@ -1,6 +1,27 @@
 ---
 import FileConverter from "../../components/FileConverter.astro";
-const title = "PNG to WEBP Converter — Free Online Image Tool | ToolNest";
-const description = "Convert PNG images to WEBP online for free. Preserve image transparency while converting locally in your browser.";
+const title = "PNG to WEBP Converter Online - Free Image Converter | ToolNest";
+const description = "Convert PNG images to WEBP in your browser. Keep transparent areas in the output and download the converted image without uploading the original.";
 ---
-<FileConverter title={title} description={description} format="png-to-webp" accepted="image/png,.png" fileLabel="PNG" details="Convert PNG images to efficient WEBP files in your browser while preserving transparent pixels." />
+<FileConverter
+  title={title}
+  pageTitle="PNG to WEBP Converter"
+  description={description}
+  format="png-to-webp"
+  accepted="image/png,.png"
+  fileLabel="PNG"
+  details="This converter decodes a PNG image and asks the browser's Canvas API to encode it as WEBP. WEBP supports transparency, so transparent pixels can remain transparent in the output."
+  supported="PNG input and WEBP output in browsers that support WEBP encoding through Canvas. The image is processed locally."
+  instructions={["Choose a PNG file from your device.", "Select Convert file to create the WEBP image in your browser.", "Download the converted WEBP file using the result link."]}
+  faqs={[
+    { question: "Does WEBP support transparency?", answer: "Yes. WEBP supports transparent pixels, and this browser-based conversion preserves the PNG's alpha channel when WEBP encoding is supported." },
+    { question: "Will the converted image look exactly the same?", answer: "WEBP encoding can change image data. Compare the downloaded result with the original if exact pixel-level preservation matters." },
+    { question: "Is the PNG sent to a server?", answer: "No. The image is converted locally in your browser and is not uploaded to ToolNest." }
+  ]}
+  relatedTools={[
+    { href: "/tools/png-to-jpg/", label: "PNG to JPG" },
+    { href: "/tools/jpg-to-png/", label: "JPG to PNG" },
+    { href: "/tools/jpg-to-webp/", label: "JPG to WEBP" },
+    { href: "/tools/webp-to-jpg/", label: "WEBP to JPG" }
+  ]}
+/>

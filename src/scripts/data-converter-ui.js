@@ -1,12 +1,3 @@
-import { jsonToXML, jsonToYAML, xmlToJSON, yamlToJSON } from "./data-converters.js";
-
-const convertFunctions = {
-  "json-to-yaml": jsonToYAML,
-  "yaml-to-json": yamlToJSON,
-  "json-to-xml": jsonToXML,
-  "xml-to-json": xmlToJSON
-};
-
 function setStatus(status, message, state = "") {
   status.textContent = message;
   status.className = `converter-status${state ? ` ${state}` : ""}`;
@@ -24,8 +15,7 @@ function revokeDownload(link) {
 if (typeof document !== "undefined") {
   document.querySelectorAll("[data-data-converter]").forEach((converter) => {
     const format = converter.dataset.dataConverter;
-    const convert = convertFunctions[format];
-    if (!convert) return;
+    if (!["json-to-yaml", "yaml-to-json", "json-to-xml", "xml-to-json"].includes(format)) return;
 
     const input = converter.querySelector("[data-input]");
     const output = converter.querySelector("[data-output]");
@@ -45,12 +35,20 @@ if (typeof document !== "undefined") {
     input.addEventListener("input", () => clearOutput());
     rootInput?.addEventListener("input", () => clearOutput("Root element changed. Convert again to update the result."));
 
-    convertButton.addEventListener("click", () => {
+    convertButton.addEventListener("click", async () => {
       revokeDownload(download);
       output.value = "";
       convertButton.disabled = true;
-      setStatus(status, "Validating and converting locally in your browser…");
+      setStatus(status, "Loading converter and processing locally in your browser…");
       try {
+        const converterModule = await import("./data-converters.js");
+        const convert = {
+          "json-to-yaml": converterModule.jsonToYAML,
+          "yaml-to-json": converterModule.yamlToJSON,
+          "json-to-xml": converterModule.jsonToXML,
+          "xml-to-json": converterModule.xmlToJSON
+        }[format];
+        if (!convert) throw new Error("Unsupported data conversion.");
         const result = format === "json-to-xml"
           ? convert(input.value, rootInput.value.trim() || converter.dataset.rootName)
           : convert(input.value);

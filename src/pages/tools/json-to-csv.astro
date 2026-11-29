@@ -1,6 +1,27 @@
 ---
 import FileConverter from "../../components/FileConverter.astro";
-const title = "JSON to CSV Converter — Free Online Data Tool | ToolNest";
-const description = "Convert JSON arrays of objects to CSV online for free. CSV values are escaped correctly and your data stays in your browser.";
+const title = "JSON to CSV Converter Online - Free Data Converter | ToolNest";
+const description = "Convert a JSON array of objects into a CSV table in your browser. Field values are escaped for CSV and your data is not uploaded.";
 ---
-<FileConverter title={title} description={description} format="json-to-csv" accepted="application/json,.json" fileLabel="JSON" details="Convert a JSON array of objects into a CSV table. Fields containing commas, quotes, or line breaks are escaped, and missing values are left blank." />
+<FileConverter
+  title={title}
+  pageTitle="JSON to CSV Converter"
+  description={description}
+  format="json-to-csv"
+  accepted="application/json,.json"
+  fileLabel="JSON"
+  details="Convert an array of JSON objects to comma-separated values. The output uses the object property names as headers; commas, quotes, and line breaks in values are escaped, while absent properties produce blank cells."
+  supported="A JSON array of objects. Values are converted to CSV text, and nested values follow the converter's JSON serialization behavior. Conversion happens locally in your browser."
+  instructions={["Select a JSON file containing an array of objects.", "Choose Convert file to create a CSV table.", "Download the converted CSV file and open it with a spreadsheet or text editor."]}
+  faqs={[
+    { question: "What JSON shape does the converter accept?", answer: "The input must be an array of objects. Each object's property names form CSV columns." },
+    { question: "Are commas and quotes escaped in CSV output?", answer: "Yes. Values that contain commas, quotes, or line breaks are quoted and escaped so they remain within one CSV cell." },
+    { question: "Does conversion send my JSON anywhere?", answer: "No. The file is read and converted in your browser and is not uploaded to ToolNest." }
+  ]}
+  relatedTools={[
+    { href: "/tools/csv-to-json/", label: "CSV to JSON" },
+    { href: "/json-to-yaml/", label: "JSON to YAML" },
+    { href: "/json-to-xml/", label: "JSON to XML" },
+    { href: "/#tools", label: "JSON Formatter" }
+  ]}
+/>

@@ -32,12 +32,32 @@ const {
 const isXML = format.endsWith("xml");
 const rootName = "root";
 const extension = format === "json-to-yaml" ? "yaml" : format === "json-to-xml" ? "xml" : "json";
-const otherDirection = format === "json-to-yaml" ? { href: "/yaml-to-json", label: "YAML to JSON" }
-  : format === "yaml-to-json" ? { href: "/json-to-yaml", label: "JSON to YAML" }
-    : format === "json-to-xml" ? { href: "/xml-to-json", label: "XML to JSON" }
-      : { href: "/json-to-xml", label: "JSON to XML" };
+const otherDirection = format === "json-to-yaml" ? { href: "/yaml-to-json/", label: "YAML to JSON" }
+  : format === "yaml-to-json" ? { href: "/json-to-yaml/", label: "JSON to YAML" }
+    : format === "json-to-xml" ? { href: "/xml-to-json/", label: "XML to JSON" }
+      : { href: "/json-to-xml/", label: "JSON to XML" };
+const relatedTools = format.includes("yaml")
+  ? [
+      { href: "/json-to-yaml/", label: "JSON to YAML" },
+      { href: "/yaml-to-json/", label: "YAML to JSON" },
+      { href: "/json-to-xml/", label: "JSON to XML" },
+      { href: "/xml-to-json/", label: "XML to JSON" }
+    ]
+  : format === "json-to-xml"
+    ? [
+        { href: "/xml-to-json/", label: "XML to JSON" },
+        { href: "/json-to-yaml/", label: "JSON to YAML" },
+        { href: "/yaml-to-json/", label: "YAML to JSON" },
+        { href: "/#tools", label: "JSON Formatter" }
+      ]
+    : [
+        { href: "/json-to-xml/", label: "JSON to XML" },
+        { href: "/json-to-yaml/", label: "JSON to YAML" },
+        { href: "/yaml-to-json/", label: "YAML to JSON" },
+        { href: "/#tools", label: "JSON Formatter" }
+      ];
 ---
-<SiteLayout title={title} description={description}>
+<SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page data-converter-page">
     <header class="page-hero">
       <div class="eyebrow">{eyebrow}</div>
@@ -88,15 +108,7 @@ const otherDirection = format === "json-to-yaml" ? { href: "/yaml-to-json", labe
       <h2>Frequently asked questions</h2>
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
       <h2>Related tools</h2>
-      <ul class="pdf-related">
-        <li><a href="/json-to-yaml">JSON to YAML</a></li>
-        <li><a href="/yaml-to-json">YAML to JSON</a></li>
-        <li><a href="/json-to-xml">JSON to XML</a></li>
-        <li><a href="/xml-to-json">XML to JSON</a></li>
-        <li><a href="/tools/csv-to-json/">CSV to JSON</a></li>
-        <li><a href="/tools/json-to-csv/">JSON to CSV</a></li>
-        <li><a href="/#tools">JSON formatter</a></li>
-      </ul>
+      <ul class="pdf-related">{relatedTools.map((tool) => <li><a href={tool.href}>{tool.label}</a></li>)}</ul>
       <a class="inline-link" href="/#converters">Explore all converters <span aria-hidden="true">→</span></a>
     </article>
   </main>

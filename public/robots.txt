@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://toolnest.rubiksruban.workers.dev/sitemap.xml

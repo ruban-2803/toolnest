@@ -1,6 +1,27 @@
 ---
 import FileConverter from "../../components/FileConverter.astro";
-const title = "JPG to PNG Converter — Free Online Image Tool | ToolNest";
-const description = "Convert JPG and JPEG images to PNG online for free. Create a PNG copy locally in your browser without uploading your photos.";
+const title = "JPG to PNG Converter Online - Free Image Converter | ToolNest";
+const description = "Convert JPG or JPEG images to PNG format online in your browser. Create a downloadable PNG copy without uploading your photo.";
 ---
-<FileConverter title={title} description={description} format="jpg-to-png" accepted="image/jpeg,.jpg,.jpeg" fileLabel="JPG or JPEG" details="Turn JPG and JPEG images into PNG files locally with browser-based Canvas conversion." />
+<FileConverter
+  title={title}
+  pageTitle="JPG to PNG Converter"
+  description={description}
+  format="jpg-to-png"
+  accepted="image/jpeg,.jpg,.jpeg"
+  fileLabel="JPG or JPEG"
+  details="The browser decodes your JPG or JPEG photo and draws it to a canvas before encoding a PNG file. PNG uses lossless compression, but converting a JPG cannot recover detail that was lost in its original compression."
+  supported="JPG and JPEG input images, with PNG output. Conversion runs in a modern browser on your device."
+  instructions={["Select a JPG or JPEG image from your device.", "Press Convert file to encode the image as a PNG.", "Select Download converted file to save the PNG copy."]}
+  faqs={[
+    { question: "Are JPG and JPEG different formats?", answer: "JPG and JPEG refer to the same image format. This tool accepts either file extension." },
+    { question: "Will PNG conversion restore original image quality?", answer: "No. PNG stores the converted pixels without further lossy compression, but it cannot restore details already discarded by the source JPEG." },
+    { question: "Does conversion upload my image?", answer: "No. Image decoding and conversion happen in your browser. Your selected file stays on your device." }
+  ]}
+  relatedTools={[
+    { href: "/tools/png-to-jpg/", label: "PNG to JPG" },
+    { href: "/tools/png-to-webp/", label: "PNG to WEBP" },
+    { href: "/tools/jpg-to-webp/", label: "JPG to WEBP" },
+    { href: "/tools/webp-to-jpg/", label: "WEBP to JPG" }
+  ]}
+/>

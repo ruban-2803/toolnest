@@ -3,20 +3,25 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 
 interface Props {
   title: string;
+  pageTitle: string;
   description: string;
   format: string;
   accepted: string;
   fileLabel: string;
   details: string;
+  supported: string;
+  instructions: string[];
+  faqs: { question: string; answer: string }[];
+  relatedTools: { href: string; label: string }[];
 }
 
-const { title, description, format, accepted, fileLabel, details } = Astro.props;
+const { title, pageTitle, description, format, accepted, fileLabel, details, supported, instructions, faqs, relatedTools } = Astro.props;
 ---
-<SiteLayout title={title} description={description}>
+<SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page">
     <header class="page-hero">
-      <div class="eyebrow">FREE ONLINE FILE CONVERTER</div>
-      <h1>{title.split(" — ")[0]}</h1>
+      <div class="eyebrow">FREE ONLINE {format.includes("csv") || format.includes("json") ? "DATA" : "IMAGE"} CONVERTER</div>
+      <h1>{pageTitle}</h1>
       <p>{description}</p>
     </header>
 
@@ -32,18 +37,19 @@ const { title, description, format, accepted, fileLabel, details } = Astro.props
       <p class="converter-privacy">Your file is processed locally in your browser and is never uploaded.</p>
     </section>
 
-    <section class="converter-details">
-      <h2>About this {format.includes("csv") || format.includes("json") ? "data" : "image"} converter</h2>
+    <article class="converter-details">
+      <h2>About this converter</h2>
       <p>{details}</p>
-      <h2>How to convert</h2>
-      <ol>
-        <li>Select a {fileLabel} file from your device.</li>
-        <li>Choose <strong>Convert file</strong> and wait for the result.</li>
-        <li>Download the converted file to your device.</li>
-      </ol>
-      {format.includes("png-to-jpg") && <p>JPEG does not support transparency, so transparent areas are filled with white.</p>}
+      <h2>How to convert a file</h2>
+      <ol>{instructions.map((instruction) => <li>{instruction}</li>)}</ol>
+      <h2>Supported formats</h2>
+      <p>{supported}</p>
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+      <h2>Related converters</h2>
+      <ul class="pdf-related">{relatedTools.map((tool) => <li><a href={tool.href}>{tool.label}</a></li>)}</ul>
       <a class="inline-link" href="/#converters">Explore all file converters <span aria-hidden="true">→</span></a>
-    </section>
+    </article>
   </main>
 </SiteLayout>
 

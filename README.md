@@ -42,7 +42,19 @@ The static site is generated in `dist/`.
 ## Contact details
 No contact email is currently configured. To add one, set `CONTACT_EMAIL` in `src/pages/contact.astro` to a real, monitored address.
 
-Analytics and advertising are not implemented. Update the privacy policy if services that affect data practices are introduced.
+Cloudflare Web Analytics is loaded once from the shared layout. Advertising is not implemented. Update the privacy policy if additional services affect data practices.
+
+## Search engine setup
+
+The canonical site origin is configured as `https://toolnest.rubiksruban.workers.dev` in `astro.config.mjs`. If the site moves to a custom domain later, update the `site` value there. The static build generates `/sitemap.xml` from the public Astro pages, and `/robots.txt` points crawlers to that sitemap.
+
+To prepare Google Search Console:
+1. Open [Google Search Console](https://search.google.com/search-console/) and choose **Add property**.
+2. Add the current `https://toolnest.rubiksruban.workers.dev` URL-prefix property. Complete one of the verification methods Google offers, such as an HTML file or meta tag. Only publish a verification token after copying it from your own Search Console account.
+3. In Search Console, open **Sitemaps**, enter `sitemap.xml`, and submit it.
+4. Use **URL Inspection** to check important tool pages, then choose **Request indexing** where appropriate. Search Console may take time to crawl or index pages; submission does not guarantee indexing or rankings.
+
+For privacy-conscious usage measurement, use Cloudflare Web Analytics page-level traffic reports. Do not send filenames, entered text, or file contents as event data.
 
 ## Project structure
 ```text
