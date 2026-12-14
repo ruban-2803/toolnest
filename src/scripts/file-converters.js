@@ -185,6 +185,7 @@ if (typeof document !== "undefined") document.querySelectorAll("[data-converter]
   const format = converter.dataset.converter;
   const input = converter.querySelector('input[type="file"]');
   const button = converter.querySelector("[data-convert]");
+  const resetButton = converter.querySelector("[data-reset]");
   const status = converter.querySelector(".converter-status");
   const selectedFile = converter.querySelector(".selected-file");
   const downloadLink = converter.querySelector(".download-result");
@@ -198,7 +199,14 @@ if (typeof document !== "undefined") document.querySelectorAll("[data-converter]
       delete downloadLink.dataset.objectUrl;
     }
     selectedFile.textContent = file ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB` : "No file selected";
+    resetButton.hidden = !file;
     setStatus(status, file ? "Ready to convert." : "Choose a file to get started.");
+  });
+
+  resetButton.addEventListener("click", () => {
+    input.value = "";
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    button.focus();
   });
 
   button.addEventListener("click", async () => {
@@ -210,6 +218,8 @@ if (typeof document !== "undefined") document.querySelectorAll("[data-converter]
     }
 
     button.disabled = true;
+    resetButton.disabled = true;
+    input.disabled = true;
     downloadLink.hidden = true;
     if (downloadLink.dataset.objectUrl) {
       URL.revokeObjectURL(downloadLink.dataset.objectUrl);
@@ -233,6 +243,8 @@ if (typeof document !== "undefined") document.querySelectorAll("[data-converter]
       setStatus(status, error instanceof Error ? error.message : "Conversion failed. Please try another file.", "error");
     } finally {
       button.disabled = false;
+      resetButton.disabled = false;
+      input.disabled = false;
     }
   });
 });

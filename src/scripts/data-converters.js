@@ -175,7 +175,7 @@ function decodeMarkedNode(node, hasToolNestNamespace) {
 
   if (node["@tn:type"] === "array") {
     if (!hasOnlyAttributes(["@tn:type", "@tn:empty", "@xmlns:tn"]) || !hasOnlyChildren(["item"]) || !hasOnlyFormattingText) {
-      invalidXML("A ToolNest array marker can contain only item elements.");
+      invalidXML("An array marker can contain only item elements.");
     }
     if (node["@tn:empty"] !== undefined && node["@tn:empty"] !== "true") {
       invalidXML("The tn:empty marker must be true when present.");
@@ -188,13 +188,13 @@ function decodeMarkedNode(node, hasToolNestNamespace) {
   }
   if (node["@tn:type"] === "object") {
     if (node["@tn:null"] !== undefined || node["@tn:empty"] !== undefined) {
-      invalidXML("The ToolNest object marker conflicts with another type marker.");
+      invalidXML("The object marker conflicts with another type marker.");
     }
     return { matched: true, value: decodeUnmarkedNode(node, true) };
   }
   if (node["@tn:type"] === "string" || node["@tn:type"] === "number" || node["@tn:type"] === "boolean") {
     if (!hasOnlyAttributes(["@tn:type", "@xmlns:tn"]) || children.length) {
-      invalidXML("A ToolNest scalar marker cannot contain attributes or child elements.");
+      invalidXML("A scalar marker cannot contain attributes or child elements.");
     }
     const text = typeof node === "string" ? node : node["#text"] ?? "";
     if (node["@tn:type"] === "string") return { matched: true, value: text };

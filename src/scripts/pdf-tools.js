@@ -153,7 +153,7 @@ async function createImagesPdf(entries, card, PDFDocument) {
   return document.save();
 }
 
-async function mergePdfs(entries, PDFDocument) {
+export async function mergePdfs(entries, PDFDocument) {
   const output = await PDFDocument.create();
   for (const { file } of entries) {
     const source = await loadPdf(file, PDFDocument);
@@ -163,7 +163,7 @@ async function mergePdfs(entries, PDFDocument) {
   return output.save();
 }
 
-async function splitPdf(file, ranges, PDFDocument) {
+export async function splitPdf(file, ranges, PDFDocument) {
   const source = await loadPdf(file, PDFDocument);
   const indices = parsePageRanges(ranges, source.getPageCount());
   const output = await PDFDocument.create();
@@ -172,7 +172,7 @@ async function splitPdf(file, ranges, PDFDocument) {
   return output.save();
 }
 
-async function rotatePdf(file, rotation, PDFDocument, makeDegrees) {
+export async function rotatePdf(file, rotation, PDFDocument, makeDegrees) {
   const document = await loadPdf(file, PDFDocument);
   for (const page of document.getPages()) {
     page.setRotation(makeDegrees((page.getRotation().angle + rotation) % 360));

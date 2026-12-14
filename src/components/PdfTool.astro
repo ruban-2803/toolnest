@@ -46,8 +46,13 @@ const relatedTools = isImages
     </header>
 
     <section class="content-card converter-card pdf-tool-card" data-pdf-tool={tool} aria-label={title}>
-      <label class="field-label" for={inputId}>{multiple ? "Choose files" : "Choose a PDF file"}</label>
-      <input id={inputId} class="converter-input" type="file" accept={accept} multiple={multiple} />
+      <label class="upload-zone" data-drop-zone for={inputId}>
+        <input id={inputId} class="converter-input" type="file" accept={accept} multiple={multiple} />
+        <span class="upload-icon" aria-hidden="true">{isImages ? "▧" : "↑"}</span>
+        <strong>{isImages ? "Drop your images here" : isMerge ? "Drop your PDFs here" : "Drop your PDF here"}</strong>
+        <span class="upload-prompt">or <span class="upload-browse">browse files</span></span>
+        <small>{isImages ? "JPG, PNG, or WEBP" : "PDF files"} · Processed locally on your device</small>
+      </label>
 
       {isImages && <div class="pdf-options">
         <div><label class="field-label" for="image-pdf-orientation">Page orientation</label>
@@ -102,4 +107,5 @@ const relatedTools = isImages
 
 <script>
   import "../scripts/pdf-tools.js";
+  import "../scripts/upload-ui.js";
 </script>

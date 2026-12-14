@@ -26,12 +26,19 @@ const { title, pageTitle, description, format, accepted, fileLabel, details, sup
     </header>
 
     <section class="content-card converter-card" data-converter={format} aria-label={title}>
-      <label class="field-label" for={`${format}-file`}>Choose your {fileLabel} file</label>
-      <input id={`${format}-file`} class="converter-input" type="file" accept={accepted} />
+      <label class="upload-zone" data-drop-zone for={`${format}-file`}>
+        <input id={`${format}-file`} class="converter-input" type="file" accept={accepted} />
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <strong>Drop your {fileLabel} file here</strong>
+        <span class="upload-prompt">or <span class="upload-browse">browse files</span></span>
+        <small>Supported: {fileLabel}. Conversion happens in your browser.</small>
+      </label>
+      <img class="file-preview-image" data-file-preview alt="Preview of the selected image" hidden />
       <p class="selected-file" aria-live="polite">No file selected</p>
       <div class="converter-actions">
         <button class="small-primary" type="button" data-convert>Convert file</button>
         <a class="small-primary download-result" hidden>Download converted file</a>
+        <button class="format-button" type="button" data-reset hidden>Reset</button>
       </div>
       <p class="converter-status" role="status" aria-live="polite">Choose a file to get started.</p>
       <p class="converter-privacy">Your file is processed locally in your browser and is never uploaded.</p>
@@ -55,4 +62,5 @@ const { title, pageTitle, description, format, accepted, fileLabel, details, sup
 
 <script>
   import "../scripts/file-converters.js";
+  import "../scripts/upload-ui.js";
 </script>

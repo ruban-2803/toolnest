@@ -1,6 +1,6 @@
-# ToolNest
+# Zeftora
 
-A lightweight, professional global utility website built with Astro. The first version includes:
+A lightweight, browser-based online tools platform built with Astro. The current version includes:
 - Word & character counter
 - Text formatter
 - JSON formatter / validator
@@ -12,7 +12,7 @@ A lightweight, professional global utility website built with Astro. The first v
 
 All tools run in the visitor's browser. The implementation does not upload tool input or files to a server. Image conversions use the Canvas API; PDF creation and editing use pdf-lib; YAML and XML data conversion use js-yaml and fast-xml-parser.
 
-The XML converters use a documented ToolNest namespace to preserve JSON value types, arrays, empty objects and null values where possible. XML attributes become `@` properties, text mixed with attributes or child elements becomes `#text`, and repeated XML elements become arrays. General XML does not carry JSON types, and mixed-content ordering cannot be represented by this mapping.
+The XML converters use the existing `urn:toolnest:json` namespace to preserve JSON value types, arrays, empty objects and null values where possible. The namespace is retained for compatibility with earlier exports. XML attributes become `@` properties, text mixed with attributes or child elements becomes `#text`, and repeated XML elements become arrays. General XML does not carry JSON types, and mixed-content ordering cannot be represented by this mapping.
 
 ## Requirements
 - Node.js 20.3.0+ (Node 22 LTS recommended)
