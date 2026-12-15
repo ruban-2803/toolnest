@@ -1,295 +1,181 @@
 ---
+import Icon from "../components/Icon.astro";
+import TextTool from "../components/TextTool.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 
-const title = "Free Online File, Data & Text Tools | Zeftora";
-const description = "Convert files, transform data and handle everyday text tasks with Zeftora. Free browser-based tools with no installation or account required.";
+const title = "Free PDF, Image & Data Tools — Zeftora";
+const description = "Free PDF, image and data tools that process files directly in your browser without uploading them. Convert, manage, and format files privately with Zeftora.";
+const categories = [
+  {
+    id: "pdf-tools",
+    label: "PDF TOOLS",
+    title: "Work with PDFs, right in your browser.",
+    description: "Create, combine, organize, compress and convert PDF documents on your device.",
+    icon: "file-stack",
+    tools: [
+      { href: "/image-to-pdf/", format: "IMAGES TO PDF", name: "Images to PDF", description: "Arrange JPG, PNG and WEBP images into a PDF.", terms: "jpg jpeg png webp pictures photos create" },
+      { href: "/merge-pdf/", format: "PDF AND PDF", name: "Merge PDF", description: "Combine PDF files in the order you choose.", terms: "join combine append" },
+      { href: "/split-pdf/", format: "PDF PAGES", name: "Split PDF", description: "Extract selected pages or ranges from a PDF.", terms: "extract separate divide pages" },
+      { href: "/rotate-pdf/", format: "PDF ROTATION", name: "Rotate PDF", description: "Rotate PDF pages by 90°, 180° or 270°.", terms: "turn orientation clockwise" },
+      { href: "/tools/compress-pdf/", format: "PDF OPTIMIZATION", name: "Compress PDF", description: "Optimize a PDF for a smaller, easier-to-share file.", terms: "reduce size optimize shrink" },
+      { href: "/tools/pdf-to-jpg/", format: "PDF TO JPG", name: "PDF to JPG", description: "Render PDF pages as downloadable JPG images.", terms: "jpeg convert export pages" }
+    ]
+  },
+  {
+    id: "image-tools",
+    label: "IMAGE TOOLS",
+    title: "Make images fit your workflow.",
+    description: "Convert, resize and compress common image formats locally in your browser.",
+    icon: "image",
+    tools: [
+      { href: "/tools/png-to-jpg/", format: "PNG TO JPG", name: "PNG to JPG", description: "Convert PNG images to JPG with a white background.", terms: "jpeg convert transparency" },
+      { href: "/tools/jpg-to-png/", format: "JPG TO PNG", name: "JPG to PNG", description: "Convert JPG and JPEG images to PNG format.", terms: "jpeg convert" },
+      { href: "/tools/png-to-webp/", format: "PNG TO WEBP", name: "PNG to WEBP", description: "Convert PNG images to WEBP while keeping transparency.", terms: "convert" },
+      { href: "/tools/jpg-to-webp/", format: "JPG TO WEBP", name: "JPG to WEBP", description: "Create a WEBP image from JPG or JPEG.", terms: "convert" },
+      { href: "/tools/webp-to-jpg/", format: "WEBP TO JPG", name: "WEBP to JPG", description: "Convert WEBP images to widely compatible JPG.", terms: "jpeg convert" },
+      { href: "/tools/resize-image/", format: "IMAGE DIMENSIONS", name: "Resize Image", description: "Set image dimensions while keeping its proportions.", terms: "scale width height pixel" },
+      { href: "/tools/compress-image/", format: "IMAGE OPTIMIZATION", name: "Compress Image", description: "Reduce image file size with adjustable output quality.", terms: "optimize shrink jpg jpeg png webp" }
+    ]
+  },
+  {
+    id: "data-tools",
+    label: "DATA CONVERSION",
+    title: "Data Conversion Tools",
+    description: "Convert between CSV, JSON, YAML and XML with clear, predictable results.",
+    icon: "database",
+    tools: [
+      { href: "/tools/csv-to-json/", format: "CSV TO JSON", name: "CSV to JSON", description: "Turn CSV rows into JSON objects.", terms: "spreadsheet table data" },
+      { href: "/tools/json-to-csv/", format: "JSON TO CSV", name: "JSON to CSV", description: "Convert JSON objects into an escaped CSV table.", terms: "spreadsheet table data" },
+      { href: "/json-to-yaml/", format: "JSON TO YAML", name: "JSON to YAML", description: "Validate JSON and turn it into readable YAML.", terms: "data config configuration" },
+      { href: "/yaml-to-json/", format: "YAML TO JSON", name: "YAML to JSON", description: "Parse YAML and format it as JSON.", terms: "data config configuration" },
+      { href: "/json-to-xml/", format: "JSON TO XML", name: "JSON to XML", description: "Convert JSON to XML and preserve value types.", terms: "data markup" },
+      { href: "/xml-to-json/", format: "XML TO JSON", name: "XML to JSON", description: "Convert XML attributes, text and elements to JSON.", terms: "data markup" }
+    ]
+  },
+  {
+    id: "text-tools",
+    label: "TEXT UTILITIES",
+    title: "Useful text tools, without the fuss.",
+    description: "Count, clean and validate text with small browser-based utilities.",
+    icon: "text",
+    tools: [
+      { href: "/tools/word-counter/", format: "Aa", name: "Word Counter", description: "Count words, characters, and sentences.", terms: "text length writing count" },
+      { href: "/tools/text-formatter/", format: "Tt", name: "Text Formatter", description: "Change case, trim spaces, and clean up lines.", terms: "uppercase lowercase title case clean" },
+      { href: "/tools/json-formatter/", format: "{ }", name: "JSON Formatter", description: "Format, minify and validate JSON data.", terms: "developer pretty print validate minify" }
+    ]
+  }
+];
+const toolCount = categories.reduce((total, category) => total + category.tools.length, 0);
 ---
 <SiteLayout title={title} description={description}>
-    <main>
-      <section class="hero">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR EVERYDAY DIGITAL TOOLKIT</div>
-          <h1>Everything you need.<br /><span>One simple toolkit.</span></h1>
-          <p class="hero-description">Convert files, shape data, and get everyday digital tasks done in a few clicks. Free tools that run right in your browser — no installation or account needed.</p>
-          <div class="hero-actions">
-            <a class="primary-button" href="#tools">Explore the toolkit <span aria-hidden="true">→</span></a>
-            <span class="privacy-note"><span aria-hidden="true">✓</span> Files stay on your device</span>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> PRIVATE, BROWSER-BASED UTILITIES</div>
+        <h1>Free PDF, image &amp; data tools <span>that never upload your files.</span></h1>
+        <p class="hero-description">Convert, manage and format files directly in your browser. Your files stay on your device while you get useful work done without installing software.</p>
+        <div class="hero-actions">
+          <a class="primary-button" href="#tools">Explore all tools <Icon name="arrow-right" size={17} /></a>
+        </div>
+        <form class="tool-search" role="search" action="#tools">
+          <label class="sr-only" for="tool-search-input">Search all tools</label>
+          <Icon name="search" size={23} />
+          <input id="tool-search-input" type="search" placeholder="Search PDF, image, data or text tools" autocomplete="off" />
+          <button type="submit">Find a tool</button>
+        </form>
+        <p class="search-results-status" id="tool-search-status" role="status" aria-live="polite">Browse {toolCount} tools or search by task.</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-orbit orbit-one"></div>
+        <div class="visual-orbit orbit-two"></div>
+        <div class="floating-card card-main">
+          <div class="mini-card-top"><span class="mini-dot"></span><span>ZEFTORA TOOLKIT</span></div>
+          <div class="visual-heading">Your files stay <em>right here.</em></div>
+          <div class="visual-tool-grid">
+            <div class="visual-tool"><Icon name="file-stack" size={22} /><b>PDF tools</b><small>Manage documents</small></div>
+            <div class="visual-tool"><Icon name="image" size={22} /><b>Image tools</b><small>Resize and convert</small></div>
+            <div class="visual-tool"><Icon name="database" size={22} /><b>Data tools</b><small>Convert formats</small></div>
+            <div class="visual-tool"><Icon name="text" size={22} /><b>Text tools</b><small>Write with clarity</small></div>
           </div>
-          <form class="tool-search" role="search" action="#tools">
-            <label class="sr-only" for="tool-search-input">Search all tools</label>
-            <span class="search-icon" aria-hidden="true">⌕</span>
-            <input id="tool-search-input" type="search" placeholder="What would you like to do?" autocomplete="off" />
-            <button type="submit">Find a tool</button>
-          </form>
+          <div class="visual-status"><Icon name="shield" size={15} /> Processed in your browser</div>
         </div>
-        <div class="hero-visual" aria-hidden="true">
-          <div class="visual-orbit orbit-one"></div>
-          <div class="visual-orbit orbit-two"></div>
-          <div class="floating-card card-main">
-            <div class="mini-card-top"><span class="mini-dot"></span><span>ZEFTORA TOOLKIT</span><span class="mini-menu">•••</span></div>
-            <div class="visual-heading">Less busywork, <em>more done.</em></div>
-            <div class="visual-tool-grid">
-              <div class="visual-tool"><span class="visual-tool-icon green">Aa</span><b>Text tools</b><small>Write with clarity</small></div>
-              <div class="visual-tool"><span class="visual-tool-icon blue">{ }</span><b>JSON tools</b><small>Format with ease</small></div>
-              <div class="visual-tool"><span class="visual-tool-icon orange">#</span><b>Word count</b><small>Know your numbers</small></div>
-              <div class="visual-tool"><span class="visual-tool-icon purple">↗</span><b>File tools</b><small>Convert formats</small></div>
-            </div>
-            <div class="visual-status"><span></span> Ready when you are</div>
-          </div>
-          <div class="floating-tag tag-top">✦ Free to use</div>
-          <div class="floating-tag tag-bottom">⌘ No sign-up needed</div>
-        </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="trust-strip" aria-label="Zeftora benefits">
-        <div><span>✓</span> Free to use</div>
-        <div><span>◈</span> No account required</div>
-        <div><span>⌁</span> Browser-based processing</div>
-        <div><span>↗</span> No installation needed</div>
-      </section>
+    <section class="trust-strip" aria-label="How Zeftora works">
+      <div><Icon name="shield" size={17} /> Files processed in your browser</div>
+      <div><Icon name="file" size={17} /> No account needed</div>
+      <div><Icon name="sparkles" size={17} /> No installation required</div>
+    </section>
 
-      <section class="popular-section tools-section" id="tools">
-        <div class="section-heading">
-          <div><div class="eyebrow">POPULAR TOOLS</div><h2>Start with a <span>quick win.</span></h2></div>
-          <p>Go straight to a favorite or browse the full toolkit by category.</p>
-        </div>
-        <div class="popular-grid">
-          <a class="tool-card" data-searchable-tool href="/tools/png-to-jpg/"><span class="tool-card-icon icon-image">IMG</span><span class="tool-card-category">IMAGE</span><strong>PNG to JPG</strong><span>Convert image formats in your browser.</span><span class="tool-card-arrow" aria-hidden="true">↗</span></a>
-          <a class="tool-card" data-searchable-tool href="/merge-pdf/"><span class="tool-card-icon icon-pdf">PDF</span><span class="tool-card-category">PDF</span><strong>Merge PDF files</strong><span>Bring documents together in your chosen order.</span><span class="tool-card-arrow" aria-hidden="true">↗</span></a>
-          <a class="tool-card" data-searchable-tool href="/json-to-yaml/"><span class="tool-card-icon icon-data">{ }</span><span class="tool-card-category">DATA</span><strong>JSON to YAML</strong><span>Turn structured data into readable YAML.</span><span class="tool-card-arrow" aria-hidden="true">↗</span></a>
-          <a class="tool-card" data-searchable-tool href="#text-tools"><span class="tool-card-icon icon-text">Aa</span><span class="tool-card-category">TEXT</span><strong>Word counter</strong><span>Count words, characters, and sentences.</span><span class="tool-card-arrow" aria-hidden="true">↗</span></a>
-        </div>
-        <p class="search-empty" id="tool-search-empty" role="status" hidden>No tools match that search. Try another word.</p>
-      </section>
+    <p class="search-empty" id="tool-search-empty" role="status" hidden>No tools match that search. Try another term such as “PDF”, “resize” or “JSON”.</p>
+    <p class="sr-only" id="tools"></p>
+    {categories.map((category) => <section class="converters-section" id={category.id} aria-labelledby={`${category.id}-heading`} data-tool-category>
+      {category.id === "data-tools" && <span class="anchor-target" id="converters"></span>}
+      <div class="section-heading">
+        <div><div class="eyebrow">{category.label}</div><h2 id={`${category.id}-heading`}>{category.title}</h2></div>
+        <p>{category.description}</p>
+        <span class="category-icon"><Icon name={category.icon} size={24} /></span>
+      </div>
+      <div class="converter-grid">
+        {category.tools.map((tool) => <a class="converter-tile" data-searchable-tool data-search-terms={tool.terms} href={tool.href}>
+          <span class="converter-format">{tool.format}</span>
+          <strong>{tool.name}</strong>
+          <span>{tool.description}</span>
+          <span class="tool-card-arrow"><Icon name="arrow-up-right" size={17} /></span>
+        </a>)}
+      </div>
+    </section>)}
 
-      <section class="tools-section text-tools-section" id="text-tools" data-tool-category>
-        <div class="section-heading">
-          <div><div class="eyebrow">TEXT UTILITIES</div><h2>Make words work <span>for you.</span></h2></div>
-          <p>Count, clean up, and validate text or JSON with simple tools that respond as you type or click.</p>
-        </div>
+    <section class="tools-section text-utilities-section" aria-labelledby="text-utilities-heading">
+      <div class="section-heading">
+        <div><div class="eyebrow">QUICK TEXT UTILITIES</div><h2 id="text-utilities-heading">Try a text tool <span>right here.</span></h2></div>
+        <p>These lightweight tools work in your browser. Visit a dedicated tool page for its guide and related resources.</p>
+      </div>
+      <TextTool tool="all" />
+    </section>
 
-        <div class="tool-layout">
-          <aside class="tool-sidebar" aria-label="Tool categories">
-            <div class="sidebar-label">CHOOSE A TEXT TOOL</div>
-            <button class="tool-nav active" data-tool="counter" data-searchable-tool type="button"><span class="nav-icon nav-orange">Aa</span><span><b>Word counter</b><small>Count and measure text</small></span><span class="nav-arrow" aria-hidden="true">›</span></button>
-            <button class="tool-nav" data-tool="formatter" data-searchable-tool type="button"><span class="nav-icon nav-green">Tt</span><span><b>Text formatter</b><small>Clean and transform text</small></span><span class="nav-arrow" aria-hidden="true">›</span></button>
-            <button class="tool-nav" data-tool="json" data-searchable-tool type="button"><span class="nav-icon nav-blue">{ }</span><span><b>JSON formatter</b><small>Format and validate JSON</small></span><span class="nav-arrow" aria-hidden="true">›</span></button>
-          </aside>
+    <section class="about-section" id="about">
+      <div class="about-mark"><Icon name="shield" size={30} /></div>
+      <div><div class="eyebrow">DESIGNED FOR EVERYDAY WORK</div><h2>Useful tools, <span>without the fuss.</span></h2><p>Choose a focused tool, make the change you need, and download the result. File-based tasks run on your device instead of being sent to a Zeftora application server.</p></div>
+    </section>
+    <section class="final-cta">
+      <div><div class="eyebrow">READY WHEN YOU ARE</div><h2>A little less busywork <span>starts here.</span></h2></div>
+      <a class="primary-button" href="#tool-search-input">Find your tool <Icon name="arrow-right" size={17} /></a>
+    </section>
+  </main>
 
-          <div class="tool-workspace">
-            <section class="tool-panel active" id="panel-counter" aria-labelledby="counter-title">
-              <div class="panel-header"><div><div class="panel-kicker">TEXT ANALYSIS</div><h3 id="counter-title">Word & character counter</h3><p>Get an instant breakdown of your text.</p></div><span class="panel-badge">FREE TOOL</span></div>
-              <label class="field-label" for="counter-input">Your text</label>
-              <textarea id="counter-input" class="tool-textarea" placeholder="Start typing or paste your text here..." spellcheck="true"></textarea>
-              <div class="stats-grid">
-                <div class="stat-card"><span>Words</span><strong id="word-count">0</strong></div>
-                <div class="stat-card"><span>Characters</span><strong id="char-count">0</strong></div>
-                <div class="stat-card"><span>No spaces</span><strong id="no-space-count">0</strong></div>
-                <div class="stat-card"><span>Sentences</span><strong id="sentence-count">0</strong></div>
-              </div>
-              <div class="panel-footer"><span id="counter-status" class="helper-text">Your text stays in this browser.</span><button class="text-button" id="counter-clear" type="button">Clear text <span>↗</span></button></div>
-            </section>
+  <script>
+    const searchInput = document.querySelector("#tool-search-input");
+    const searchForm = document.querySelector(".tool-search");
+    const searchableTools = [...document.querySelectorAll("[data-searchable-tool]")];
+    const toolCategories = [...document.querySelectorAll("[data-tool-category]")];
+    const searchEmpty = document.querySelector("#tool-search-empty");
+    const searchStatus = document.querySelector("#tool-search-status");
 
-            <section class="tool-panel" id="panel-formatter" aria-labelledby="formatter-title" hidden>
-              <div class="panel-header"><div><div class="panel-kicker">TEXT PRODUCTIVITY</div><h3 id="formatter-title">Text formatter</h3><p>Transform text in one click.</p></div><span class="panel-badge">FREE TOOL</span></div>
-              <label class="field-label" for="formatter-input">Your text</label>
-              <textarea id="formatter-input" class="tool-textarea" placeholder="Paste or type text to format..."></textarea>
-              <div class="format-actions">
-                <button type="button" class="format-button" data-format="upper">UPPERCASE</button>
-                <button type="button" class="format-button" data-format="lower">lowercase</button>
-                <button type="button" class="format-button" data-format="title">Title Case</button>
-                <button type="button" class="format-button" data-format="sentence">Sentence case</button>
-                <button type="button" class="format-button" data-format="trim">Remove extra spaces</button>
-                <button type="button" class="format-button" data-format="lines">Remove empty lines</button>
-              </div>
-              <div class="panel-footer"><span id="formatter-status" class="helper-text">Choose a formatting action above.</span><div class="footer-actions"><button class="text-button" id="formatter-clear" type="button">Clear</button><button class="small-primary" id="formatter-copy" type="button">Copy result</button></div></div>
-            </section>
-
-            <section class="tool-panel" id="panel-json" aria-labelledby="json-title" hidden>
-              <div class="panel-header"><div><div class="panel-kicker">DEVELOPER UTILITIES</div><h3 id="json-title">JSON formatter</h3><p>Format, validate or minify JSON data.</p></div><span class="panel-badge">FREE TOOL</span></div>
-              <label class="field-label" for="json-input">JSON input</label>
-              <textarea id="json-input" class="tool-textarea code-textarea" placeholder='{"name":"Zeftora","free":true}' spellcheck="false"></textarea>
-              <div class="json-actions"><button class="small-primary" id="json-format" type="button">Format JSON</button><button class="format-button" id="json-minify" type="button">Minify</button><button class="format-button" id="json-validate" type="button">Validate</button><button class="text-button" id="json-clear" type="button">Clear</button></div>
-              <div id="json-status" class="json-status" role="status" aria-live="polite">Paste JSON above to get started.</div>
-              <div class="panel-footer"><span class="helper-text">Your JSON is processed locally in your browser.</span><button class="text-button" id="json-copy" type="button">Copy result ↗</button></div>
-            </section>
-          </div>
-        </div>
-      </section>
-
-      <section class="converters-section" id="pdf-tools" aria-labelledby="pdf-tools-heading" data-tool-category>
-        <div class="section-heading">
-          <div><div class="eyebrow">PDF TOOLS</div><h2 id="pdf-tools-heading">Work with PDFs, <span>in your browser.</span></h2></div>
-          <p>Create PDFs from images, combine files, extract pages or rotate a document. Your files stay on your device.</p>
-          <a class="section-view-all" href="/#pdf-tools">View all <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="converter-grid">
-          <a class="converter-tile" data-searchable-tool href="/image-to-pdf/"><span class="converter-format">IMAGES <span aria-hidden="true">→</span> PDF</span><strong>Images to PDF</strong><span>Arrange JPG, PNG and WEBP images into a single PDF.</span></a>
-          <a class="converter-tile" data-searchable-tool href="/merge-pdf/"><span class="converter-format">PDF <span aria-hidden="true">+</span> PDF</span><strong>Merge PDF</strong><span>Combine multiple PDFs in the order you choose.</span></a>
-          <a class="converter-tile" data-searchable-tool href="/split-pdf/"><span class="converter-format">PDF <span aria-hidden="true">↗</span> PAGES</span><strong>Split PDF</strong><span>Extract the page numbers or ranges you need.</span></a>
-          <a class="converter-tile" data-searchable-tool href="/rotate-pdf/"><span class="converter-format">PDF <span aria-hidden="true">↻</span></span><strong>Rotate PDF</strong><span>Rotate all pages by 90°, 180° or 270°.</span></a>
-        </div>
-      </section>
-
-      <section class="converters-section" id="image-tools" aria-labelledby="image-tools-heading" data-tool-category>
-        <div class="section-heading">
-          <div><div class="eyebrow">IMAGE TOOLS</div><h2 id="image-tools-heading">Make images fit <span>your workflow.</span></h2></div>
-          <p>Convert popular image formats locally in your browser. Your files are never uploaded.</p>
-          <a class="section-view-all" href="/#image-tools">View all <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="converter-grid">
-          <a class="converter-tile" data-searchable-tool href="/tools/png-to-jpg/"><span class="converter-format">PNG <span aria-hidden="true">→</span> JPG</span><strong>PNG to JPG</strong><span>Turn PNG images into JPG files. Transparent areas become white.</span></a>
-          <a class="converter-tile" data-searchable-tool href="/tools/jpg-to-png/"><span class="converter-format">JPG <span aria-hidden="true">→</span> PNG</span><strong>JPG to PNG</strong><span>Convert JPG and JPEG images to PNG format.</span></a>
-          <a class="converter-tile" data-searchable-tool href="/tools/png-to-webp/"><span class="converter-format">PNG <span aria-hidden="true">→</span> WEBP</span><strong>PNG to WEBP</strong><span>Convert PNG images to WEBP while keeping transparency.</span></a>
-          <a class="converter-tile" data-searchable-tool href="/tools/jpg-to-webp/"><span class="converter-format">JPG <span aria-hidden="true">→</span> WEBP</span><strong>JPG to WEBP</strong><span>Make a WEBP image from a JPG or JPEG file.</span></a>
-          <a class="converter-tile" data-searchable-tool href="/tools/webp-to-jpg/"><span class="converter-format">WEBP <span aria-hidden="true">→</span> JPG</span><strong>WEBP to JPG</strong><span>Convert WEBP images to widely compatible JPG files.</span></a>
-        </div>
-      </section>
-
-      <section class="converters-section data-tools-section" id="data-tools" aria-labelledby="data-tools-heading" data-tool-category>
-        <span class="anchor-target" id="converters"></span>
-        <div class="section-heading">
-          <div><div class="eyebrow">DATA CONVERTERS</div><h2 id="data-tools-heading">Structured data, <span>made simple.</span></h2></div>
-          <p>Convert common data formats in your browser, with clear rules for XML attributes, arrays and null values.</p>
-          <a class="section-view-all" href="/#data-tools">View all <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="converter-grid">
-          <a class="converter-tile" data-searchable-tool href="/tools/csv-to-json/"><span class="converter-format">CSV <span aria-hidden="true">→</span> JSON</span><strong>CSV to JSON</strong><span>Convert CSV rows into JSON objects, including quoted fields.</span></a>
-          <a class="converter-tile" data-searchable-tool href="/tools/json-to-csv/"><span class="converter-format">JSON <span aria-hidden="true">→</span> CSV</span><strong>JSON to CSV</strong><span>Turn an array of JSON objects into an escaped CSV file.</span></a>
-        </div>
-        <div class="data-converter-listing" id="data-converters">
-          <div class="data-listing-heading"><h3>JSON, YAML &amp; XML converters</h3><p>Convert structured data in your browser, with clear rules for XML attributes, arrays and null values.</p></div>
-          <div class="converter-grid">
-            <a class="converter-tile" data-searchable-tool href="/json-to-yaml/"><span class="converter-format">JSON <span aria-hidden="true">→</span> YAML</span><strong>JSON to YAML</strong><span>Validate JSON and turn it into readable YAML.</span></a>
-            <a class="converter-tile" data-searchable-tool href="/yaml-to-json/"><span class="converter-format">YAML <span aria-hidden="true">→</span> JSON</span><strong>YAML to JSON</strong><span>Parse YAML safely and format it as JSON.</span></a>
-            <a class="converter-tile" data-searchable-tool href="/json-to-xml/"><span class="converter-format">JSON <span aria-hidden="true">→</span> XML</span><strong>JSON to XML</strong><span>Choose an XML root name and preserve JSON value types.</span></a>
-            <a class="converter-tile" data-searchable-tool href="/xml-to-json/"><span class="converter-format">XML <span aria-hidden="true">→</span> JSON</span><strong>XML to JSON</strong><span>Convert attributes, text and repeated elements to JSON.</span></a>
-          </div>
-        </div>
-      </section>
-
-      <section class="about-section" id="about">
-        <div class="about-mark">Z</div>
-        <div><div class="eyebrow">WHY ZEFTORA</div><h2>Useful should feel <span>effortless.</span></h2><p>Open a tool, do what you came to do, and get on with your day. Zeftora brings practical browser-based utilities together without unnecessary steps.</p></div>
-        <div class="about-points"><div><b>01</b><span>Simple to use</span></div><div><b>02</b><span>Files stay on your device</span></div><div><b>03</b><span>No account needed</span></div></div>
-      </section>
-      <section class="final-cta">
-        <div><div class="eyebrow">READY WHEN YOU ARE</div><h2>A little less busywork <span>starts here.</span></h2></div>
-        <a class="primary-button" href="#tools">Find your tool <span aria-hidden="true">↑</span></a>
-      </section>
-    </main>
-
-    <script>
-      const $ = (selector) => document.querySelector(selector);
-
-      const searchInput = $("#tool-search-input");
-      const searchForm = document.querySelector(".tool-search");
-      const searchableTools = [...document.querySelectorAll("[data-searchable-tool]")];
-      const toolCategories = [...document.querySelectorAll("[data-tool-category]")];
-      const searchEmpty = $("#tool-search-empty");
-
-      function filterTools() {
-        const query = searchInput.value.trim().toLocaleLowerCase();
-        let visibleCount = 0;
-        for (const tool of searchableTools) {
-          const matches = !query || tool.textContent.toLocaleLowerCase().includes(query);
-          tool.hidden = !matches;
-          if (matches) visibleCount += 1;
-        }
-        for (const category of toolCategories) {
-          category.hidden = Boolean(query) && !category.querySelector("[data-searchable-tool]:not([hidden])");
-        }
-        searchEmpty.hidden = !query || visibleCount > 0;
+    function filterTools() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      let visibleCount = 0;
+      for (const tool of searchableTools) {
+        const searchText = `${tool.textContent} ${tool.dataset.searchTerms ?? ""}`.toLocaleLowerCase();
+        const matches = !query || searchText.includes(query);
+        tool.hidden = !matches;
+        if (matches) visibleCount += 1;
       }
-
-      searchInput.addEventListener("input", filterTools);
-      searchForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        document.querySelector("#tools").scrollIntoView({ behavior: "smooth" });
-      });
-
-      // Tool navigation
-      document.querySelectorAll(".tool-nav").forEach((button) => {
-        button.addEventListener("click", () => {
-          const name = button.dataset.tool;
-          document.querySelectorAll(".tool-nav").forEach((item) => item.classList.toggle("active", item === button));
-          document.querySelectorAll(".tool-panel").forEach((panel) => {
-            const active = panel.id === `panel-${name}`;
-            panel.hidden = !active;
-            panel.classList.toggle("active", active);
-          });
-        });
-      });
-
-      // Word counter
-      const counterInput = $("#counter-input");
-      function updateCounter() {
-        const text = counterInput.value;
-        const trimmed = text.trim();
-        const words = trimmed ? trimmed.split(/\s+/u).length : 0;
-        const sentences = trimmed ? (trimmed.match(/[^.!?]+[.!?]+|[^.!?]+$/gu) || []).filter(s => s.trim()).length : 0;
-        $("#word-count").textContent = words.toLocaleString();
-        $("#char-count").textContent = text.length.toLocaleString();
-        $("#no-space-count").textContent = text.replace(/\s/gu, "").length.toLocaleString();
-        $("#sentence-count").textContent = sentences.toLocaleString();
-        $("#counter-status").textContent = text.length ? `${text.length.toLocaleString()} characters analysed` : "Your text stays in this browser.";
+      for (const category of toolCategories) {
+        category.hidden = Boolean(query) && !category.querySelector("[data-searchable-tool]:not([hidden])");
       }
-      counterInput.addEventListener("input", updateCounter);
-      $("#counter-clear").addEventListener("click", () => { counterInput.value = ""; updateCounter(); counterInput.focus(); });
+      searchEmpty.hidden = !query || visibleCount > 0;
+      searchStatus.textContent = query
+        ? `${visibleCount} ${visibleCount === 1 ? "tool" : "tools"} found.`
+        : `Browse ${searchableTools.length} tools or search by task.`;
+    }
 
-      // Text formatter
-      const formatterInput = $("#formatter-input");
-      const formatterStatus = $("#formatter-status");
-      document.querySelectorAll("[data-format]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const value = formatterInput.value;
-          if (!value) { formatterStatus.textContent = "Add some text first."; formatterInput.focus(); return; }
-          const mode = button.dataset.format;
-          const transforms = {
-            upper: () => value.toUpperCase(),
-            lower: () => value.toLowerCase(),
-            title: () => value.toLowerCase().replace(/\b[\p{L}\p{N}]/gu, char => char.toUpperCase()),
-            sentence: () => value.toLowerCase().replace(/(^\s*|[.!?]\s+)([\p{L}])/gu, (match, prefix, letter) => prefix + letter.toUpperCase()),
-            trim: () => value.split("\n").map(line => line.replace(/\s+/gu, " ").trim()).join("\n").trim(),
-            lines: () => value.split("\n").filter(line => line.trim()).join("\n")
-          };
-          formatterInput.value = transforms[mode]();
-          formatterStatus.textContent = "Text updated. Your original text was replaced.";
-        });
-      });
-      $("#formatter-clear").addEventListener("click", () => { formatterInput.value = ""; formatterStatus.textContent = "Text cleared."; });
-      $("#formatter-copy").addEventListener("click", async () => {
-        if (!formatterInput.value) { formatterStatus.textContent = "There is no text to copy."; return; }
-        try { await navigator.clipboard.writeText(formatterInput.value); formatterStatus.textContent = "Copied to clipboard."; }
-        catch { formatterStatus.textContent = "Clipboard access unavailable. Select and copy the text manually."; }
-      });
-
-      // JSON formatter
-      const jsonInput = $("#json-input");
-      const jsonStatus = $("#json-status");
-      function processJSON(mode) {
-        const source = jsonInput.value.trim();
-        if (!source) { jsonStatus.textContent = "Paste JSON above to get started."; jsonStatus.className = "json-status"; return; }
-        try {
-          const parsed = JSON.parse(source);
-          if (mode === "format") jsonInput.value = JSON.stringify(parsed, null, 2);
-          if (mode === "minify") jsonInput.value = JSON.stringify(parsed);
-          jsonStatus.textContent = mode === "validate" ? "Valid JSON — no syntax errors found." : "Success — JSON " + (mode === "format" ? "formatted." : "minified.");
-          jsonStatus.className = "json-status success";
-        } catch (error) {
-          jsonStatus.textContent = "Invalid JSON: " + error.message;
-          jsonStatus.className = "json-status error";
-        }
-      }
-      $("#json-format").addEventListener("click", () => processJSON("format"));
-      $("#json-minify").addEventListener("click", () => processJSON("minify"));
-      $("#json-validate").addEventListener("click", () => processJSON("validate"));
-      $("#json-clear").addEventListener("click", () => { jsonInput.value = ""; jsonStatus.textContent = "JSON cleared."; jsonStatus.className = "json-status"; });
-      $("#json-copy").addEventListener("click", async () => {
-        if (!jsonInput.value) { jsonStatus.textContent = "There is no JSON to copy."; return; }
-        try { await navigator.clipboard.writeText(jsonInput.value); jsonStatus.textContent = "Copied to clipboard."; jsonStatus.className = "json-status success"; }
-        catch { jsonStatus.textContent = "Clipboard access unavailable. Select and copy manually."; jsonStatus.className = "json-status error"; }
-      });
-
-    </script>
+    searchInput.addEventListener("input", filterTools);
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const firstMatch = document.querySelector("[data-searchable-tool]:not([hidden])");
+      (firstMatch ?? document.querySelector("#tools")).scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  </script>
 </SiteLayout>

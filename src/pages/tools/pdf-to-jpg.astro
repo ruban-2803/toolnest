@@ -1,0 +1,21 @@
+---
+import PdfUtility from "../../components/PdfUtility.astro";
+---
+<PdfUtility
+  mode="pdf-to-jpg"
+  title="PDF to JPG Converter Online - Convert PDF Pages to Images | Zeftora"
+  pageTitle="PDF to JPG Converter"
+  description="Convert PDF pages into downloadable JPG images in your browser. Choose image quality; files are processed on your device."
+  details="Render each page of a PDF as a separate JPG image. Page images are displayed as previews with individual download buttons. Rendering is performed locally with PDF.js; PDFs over 20 pages are not processed in one run to keep memory use manageable."
+  instructions={["Choose a PDF file up to 50 MB with no more than 20 pages.", "Select JPG quality and convert the pages.", "Preview each rendered page and download the JPGs you need."]}
+  faqs={[
+    { question: "Does this create one image or an image for every page?", answer: "It creates one JPG for each page and presents each file with its own preview and download control." },
+    { question: "Can I choose JPG quality?", answer: "Yes. High, balanced, and smaller-file quality options are available. Lower quality may reduce image detail." },
+    { question: "Is the PDF sent to a server?", answer: "No. PDF rendering and JPG creation happen locally in your browser." }
+  ]}
+  related={[
+    { href: "/image-to-pdf/", label: "Images to PDF" },
+    { href: "/tools/compress-pdf/", label: "Compress PDF" },
+    { href: "/split-pdf/", label: "Split PDF" }
+  ]}
+/>

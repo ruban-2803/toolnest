@@ -1,0 +1,18 @@
+---
+import TextToolPage from "../../components/TextToolPage.astro";
+---
+<TextToolPage
+  tool="counter"
+  title="Word Counter Online - Count Words and Characters | Zeftora"
+  pageTitle="Word and Character Counter"
+  description="Count words, characters, characters without spaces, and sentences as you type. Text analysis runs locally in your browser."
+  instructions={["Type or paste text into the field.", "Read the live word, character, and sentence counts below.", "Select Clear text to start over."]}
+  faqs={[
+    { question: "How are words counted?", answer: "Words are groups of non-whitespace characters separated by spaces or line breaks." },
+    { question: "Is my text saved or uploaded?", answer: "No. The counter updates in your browser and does not upload or save your text." }
+  ]}
+  related={[
+    { href: "/tools/text-formatter/", label: "Text Formatter" },
+    { href: "/tools/json-formatter/", label: "JSON Formatter" }
+  ]}
+/>

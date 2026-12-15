@@ -1,0 +1,21 @@
+---
+import PdfUtility from "../../components/PdfUtility.astro";
+---
+<PdfUtility
+  mode="compress-pdf"
+  title="Compress PDF Online - Optimize a PDF File | Zeftora"
+  pageTitle="Compress PDF"
+  description="Optimize a PDF locally in your browser and download the rewritten file. No upload is required; the result size is compared with the original."
+  details="This tool rewrites a readable PDF using compact object streams and the pdf-lib serializer. It does not rasterize pages or lower embedded image quality. Already optimized documents may not become smaller, and a rewritten file can occasionally be larger."
+  instructions={["Choose an unencrypted PDF up to 50 MB.", "Select Compress PDF and wait while it is rewritten in your browser.", "Compare the displayed input and output sizes, then download the optimized PDF."]}
+  faqs={[
+    { question: "Will the result always be smaller?", answer: "No. This safe, lossless rewrite can reduce structural overhead, but it does not recompress images or remove content. Already compact PDFs may stay the same size or grow slightly." },
+    { question: "Does compression reduce image quality?", answer: "No. This tool does not downsample or re-encode embedded images." },
+    { question: "Are files uploaded?", answer: "No. The selected PDF is read and rewritten locally in your browser." }
+  ]}
+  related={[
+    { href: "/merge-pdf/", label: "Merge PDF" },
+    { href: "/split-pdf/", label: "Split PDF" },
+    { href: "/tools/pdf-to-jpg/", label: "PDF to JPG" }
+  ]}
+/>

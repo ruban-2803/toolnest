@@ -42,6 +42,11 @@ syncNavigation();
 
 const themeButton = document.querySelector(".theme-toggle");
 const themeColor = document.querySelector('meta[name="theme-color"]');
+const isDarkTheme = root.dataset.theme === "dark";
+themeButton?.setAttribute("aria-pressed", String(isDarkTheme));
+themeButton?.setAttribute("aria-label", `Switch to ${isDarkTheme ? "light" : "dark"} theme`);
+if (themeColor) themeColor.content = isDarkTheme ? "#0c1020" : "#f6f7fc";
+
 themeButton?.addEventListener("click", () => {
   const isDark = root.dataset.theme !== "dark";
   if (isDark) root.dataset.theme = "dark";
@@ -49,4 +54,9 @@ themeButton?.addEventListener("click", () => {
   themeButton.setAttribute("aria-pressed", String(isDark));
   themeButton.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} theme`);
   if (themeColor) themeColor.content = isDark ? "#0c1020" : "#f6f7fc";
+  try {
+    localStorage.setItem("zeftora-theme", isDark ? "dark" : "light");
+  } catch (error) {
+    console.warn("Unable to save the theme preference.", error);
+  }
 });

@@ -1,0 +1,75 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Icon from "./Icon.astro";
+
+interface FAQ {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  mode: "resize-image" | "compress-image";
+  title: string;
+  pageTitle: string;
+  description: string;
+  details: string;
+  instructions: string[];
+  faqs: FAQ[];
+  related: { href: string; label: string }[];
+}
+
+const { mode, title, pageTitle, description, details, instructions, faqs, related } = Astro.props;
+const isResize = mode === "resize-image";
+---
+<SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
+  <main class="content-page converter-page">
+    <header class="page-hero">
+      <div class="eyebrow">BROWSER-BASED IMAGE TOOL</div>
+      <h1>{pageTitle}</h1>
+      <p>{description}</p>
+    </header>
+    <section class="content-card converter-card image-optimizer" data-image-optimizer={mode}>
+      <label class="upload-zone" data-drop-zone for={`${mode}-input`}>
+        <input id={`${mode}-input`} class="converter-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
+        <span class="upload-icon"><Icon name="upload" size={22} /></span>
+        <strong>Drop an image here</strong>
+        <span class="upload-prompt">or <span class="upload-browse">browse files</span></span>
+        <small>JPG, PNG or WEBP · Processed locally on your device</small>
+      </label>
+      <img class="file-preview-image image-optimizer-preview" data-file-preview alt="Preview of the selected image" hidden />
+      <p class="selected-file" data-selected-file aria-live="polite">No image selected</p>
+      {isResize ? <div class="image-options">
+        <div><label class="field-label" for={`${mode}-width`}>Width (pixels)</label><input class="pdf-text-input" id={`${mode}-width`} data-width type="number" min="1" max="12000" inputmode="numeric" /></div>
+        <div><label class="field-label" for={`${mode}-height`}>Height (pixels)</label><input class="pdf-text-input" id={`${mode}-height`} data-height type="number" min="1" max="12000" inputmode="numeric" /></div>
+        <label class="image-checkbox"><input data-keep-ratio type="checkbox" checked /> Keep aspect ratio</label>
+      </div> : <div class="image-options">
+        <div><label class="field-label" for={`${mode}-format`}>Output format</label><select class="pdf-text-input" id={`${mode}-format`} data-output-format><option value="image/webp">WEBP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></div>
+        <div><label class="field-label" for={`${mode}-quality`}>Quality: <span data-quality-label>80%</span></label><input id={`${mode}-quality`} data-quality type="range" min="10" max="100" value="80" /></div>
+      </div>}
+      <div class="converter-actions">
+        <button class="small-primary" type="button" data-process>{isResize ? "Resize image" : "Compress image"}</button>
+        <a class="small-primary download-result" data-download hidden>{isResize ? "Download resized image" : "Download compressed image"}</a>
+        <button class="format-button" type="button" data-reset>Reset</button>
+      </div>
+      <p class="converter-status" data-status role="status" aria-live="polite">Choose an image to get started.</p>
+      <p class="converter-privacy">Your image is processed locally in your browser and is never uploaded.</p>
+    </section>
+    <article class="converter-details">
+      <h2>About this image tool</h2>
+      <p>{details}</p>
+      <h2>How to use it</h2>
+      <ol>{instructions.map((instruction) => <li>{instruction}</li>)}</ol>
+      <h2>Supported files</h2>
+      <p>JPG/JPEG, PNG and WEBP images up to 20 MB. For browser stability, images are limited to 24 megapixels and each output dimension to 12,000 pixels.</p>
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+      <h2>Related tools</h2>
+      <ul class="pdf-related">{related.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+    </article>
+  </main>
+</SiteLayout>
+
+<script>
+  import "../scripts/image-optimizer.js";
+  import "../scripts/upload-ui.js";
+</script>

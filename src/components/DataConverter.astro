@@ -48,13 +48,13 @@ const relatedTools = format.includes("yaml")
         { href: "/xml-to-json/", label: "XML to JSON" },
         { href: "/json-to-yaml/", label: "JSON to YAML" },
         { href: "/yaml-to-json/", label: "YAML to JSON" },
-        { href: "/#tools", label: "JSON Formatter" }
+        { href: "/tools/json-formatter/", label: "JSON Formatter" }
       ]
     : [
         { href: "/json-to-xml/", label: "JSON to XML" },
         { href: "/json-to-yaml/", label: "JSON to YAML" },
         { href: "/yaml-to-json/", label: "YAML to JSON" },
-        { href: "/#tools", label: "JSON Formatter" }
+        { href: "/tools/json-formatter/", label: "JSON Formatter" }
       ];
 ---
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
@@ -85,7 +85,7 @@ const relatedTools = format.includes("yaml")
         <button class="format-button" type="button" data-copy>Copy output</button>
         <a class="format-button data-download" data-download hidden>Download .{extension}</a>
         <button class="format-button" type="button" data-reset>Clear / reset</button>
-        <a class="text-button data-swap" href={otherDirection.href}>Swap direction: {otherDirection.label} ↗</a>
+        <a class="text-button data-swap" href={otherDirection.href}>Swap direction: {otherDirection.label}</a>
       </div>
       <button class="text-button data-sample-button" type="button" data-sample>Load sample input</button>
       <p class="converter-status" data-status role="status" aria-live="polite">Paste or type {inputLabel} to get started. Your data stays in this browser.</p>
@@ -109,7 +109,7 @@ const relatedTools = format.includes("yaml")
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
       <h2>Related tools</h2>
       <ul class="pdf-related">{relatedTools.map((tool) => <li><a href={tool.href}>{tool.label}</a></li>)}</ul>
-      <a class="inline-link" href="/#converters">Explore all converters <span aria-hidden="true">→</span></a>
+      <a class="inline-link" href="/#data-tools">Explore all data converters</a>
     </article>
   </main>
 </SiteLayout>

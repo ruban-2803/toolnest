@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import Icon from "./Icon.astro";
 
 interface FAQ {
   question: string;
@@ -29,12 +30,14 @@ const relatedTools = isImages
   ? [
       { href: "/merge-pdf/", label: "Merge PDF files" },
       { href: "/split-pdf/", label: "Split PDF pages" },
-      { href: "/rotate-pdf/", label: "Rotate PDF pages" }
+      { href: "/rotate-pdf/", label: "Rotate PDF pages" },
+      { href: "/tools/pdf-to-jpg/", label: "PDF to JPG" }
     ]
   : [
       { href: "/image-to-pdf/", label: "Images to PDF" },
       { href: isMerge ? "/split-pdf/" : "/merge-pdf/", label: isMerge ? "Split PDF pages" : "Merge PDF files" },
-      { href: isMerge ? "/rotate-pdf/" : "/tools/png-to-jpg/", label: isMerge ? "Rotate PDF pages" : "PNG to JPG" }
+      { href: isMerge ? "/rotate-pdf/" : "/tools/compress-pdf/", label: isMerge ? "Rotate PDF pages" : "Compress PDF" },
+      { href: "/tools/pdf-to-jpg/", label: "PDF to JPG" }
     ];
 ---
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
@@ -48,7 +51,7 @@ const relatedTools = isImages
     <section class="content-card converter-card pdf-tool-card" data-pdf-tool={tool} aria-label={title}>
       <label class="upload-zone" data-drop-zone for={inputId}>
         <input id={inputId} class="converter-input" type="file" accept={accept} multiple={multiple} />
-        <span class="upload-icon" aria-hidden="true">{isImages ? "▧" : "↑"}</span>
+        <span class="upload-icon"><Icon name={isImages ? "image" : "upload"} size={22} /></span>
         <strong>{isImages ? "Drop your images here" : isMerge ? "Drop your PDFs here" : "Drop your PDF here"}</strong>
         <span class="upload-prompt">or <span class="upload-browse">browse files</span></span>
         <small>{isImages ? "JPG, PNG, or WEBP" : "PDF files"} · Processed locally on your device</small>
@@ -100,7 +103,7 @@ const relatedTools = isImages
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
       <h2>More browser tools</h2>
       <ul class="pdf-related">{relatedTools.map((related) => <li><a href={related.href}>{related.label}</a></li>)}</ul>
-      <a class="inline-link" href="/#converters">Explore all file converters <span aria-hidden="true">→</span></a>
+      <a class="inline-link" href="/#pdf-tools">Explore all PDF tools</a>
     </section>
   </main>
 </SiteLayout>

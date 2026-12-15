@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { degrees, PDFDocument } from "pdf-lib";
-import { mergePdfs, parsePageRanges, rotatePdf, splitPdf } from "../src/scripts/pdf-tools.js";
+import { compressPdf, mergePdfs, parsePageRanges, rotatePdf, splitPdf } from "../src/scripts/pdf-tools.js";
 import { formatSitemapPath } from "../src/scripts/sitemap-paths.js";
 
 async function createPdf(pageSizes) {
@@ -34,6 +34,14 @@ test("mergePdfs combines PDFs and preserves the total page count", async () => {
   const merged = await PDFDocument.load(await mergePdfs([{ file: first }, { file: second }], PDFDocument));
 
   assert.equal(merged.getPageCount(), 3);
+});
+
+test("compressPdf rewrites a valid document without losing its pages", async () => {
+  const source = file("source.pdf", await createPdf([[200, 300], [400, 500]]));
+
+  const compressed = await PDFDocument.load(await compressPdf(source, PDFDocument));
+
+  assert.equal(compressed.getPageCount(), 2);
 });
 
 test('splitPdf extracts pages in the requested "2,1" order', async () => {

@@ -1,0 +1,33 @@
+---
+import Icon from "./Icon.astro";
+import WordCounterPanel from "./WordCounterPanel.astro";
+import TextFormatterPanel from "./TextFormatterPanel.astro";
+import JsonFormatterPanel from "./JsonFormatterPanel.astro";
+
+interface Props {
+  tool: "all" | "counter" | "formatter" | "json";
+}
+
+const { tool } = Astro.props;
+---
+{tool === "all" ? <div class="tool-layout">
+  <aside class="tool-sidebar" aria-label="Text tools">
+    <div class="sidebar-label">CHOOSE A TEXT TOOL</div>
+    <button class="tool-nav active" data-tool-select="counter" type="button"><span class="nav-icon nav-orange"><Icon name="text" size={18} /></span><span><b>Word counter</b><small>Count and measure text</small></span></button>
+    <button class="tool-nav" data-tool-select="formatter" type="button"><span class="nav-icon nav-green"><Icon name="sparkles" size={18} /></span><span><b>Text formatter</b><small>Clean and transform text</small></span></button>
+    <button class="tool-nav" data-tool-select="json" type="button"><Icon name="code" size={18} /><span><b>JSON formatter</b><small>Format and validate JSON</small></span></button>
+  </aside>
+  <div class="tool-workspace">
+    <section class="tool-panel active" data-tool-panel="counter"><WordCounterPanel /></section>
+    <section class="tool-panel" data-tool-panel="formatter" hidden><TextFormatterPanel /></section>
+    <section class="tool-panel" data-tool-panel="json" hidden><JsonFormatterPanel /></section>
+  </div>
+</div> : <section class="content-card converter-card text-tool-card">
+  {tool === "counter" && <WordCounterPanel />}
+  {tool === "formatter" && <TextFormatterPanel />}
+  {tool === "json" && <JsonFormatterPanel />}
+</section>}
+
+<script>
+  import "../scripts/text-tools.js";
+</script>

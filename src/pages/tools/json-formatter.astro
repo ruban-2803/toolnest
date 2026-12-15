@@ -1,0 +1,20 @@
+---
+import TextToolPage from "../../components/TextToolPage.astro";
+---
+<TextToolPage
+  tool="json"
+  title="JSON Formatter Online - Format, Minify and Validate JSON | Zeftora"
+  pageTitle="JSON Formatter and Validator"
+  description="Format, minify and validate JSON in your browser. Syntax errors are shown without uploading your data."
+  instructions={["Paste JSON into the input field.", "Select Format JSON, Minify or Validate.", "Copy the formatted result or clear the field to start over."]}
+  faqs={[
+    { question: "Does this formatter change JSON values?", answer: "Formatting and minifying parse and serialize JSON, preserving its values while changing whitespace." },
+    { question: "What happens when JSON is invalid?", answer: "The formatter displays the parser error and leaves the input available for correction." },
+    { question: "Is my JSON uploaded?", answer: "No. Validation and formatting run locally in your browser." }
+  ]}
+  related={[
+    { href: "/tools/json-to-csv/", label: "JSON to CSV" },
+    { href: "/json-to-yaml/", label: "JSON to YAML" },
+    { href: "/json-to-xml/", label: "JSON to XML" }
+  ]}
+/>

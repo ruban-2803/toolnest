@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import Icon from "./Icon.astro";
 
 interface Props {
   title: string;
@@ -28,7 +29,7 @@ const { title, pageTitle, description, format, accepted, fileLabel, details, sup
     <section class="content-card converter-card" data-converter={format} aria-label={title}>
       <label class="upload-zone" data-drop-zone for={`${format}-file`}>
         <input id={`${format}-file`} class="converter-input" type="file" accept={accepted} />
-        <span class="upload-icon" aria-hidden="true">↑</span>
+        <span class="upload-icon"><Icon name="upload" size={22} /></span>
         <strong>Drop your {fileLabel} file here</strong>
         <span class="upload-prompt">or <span class="upload-browse">browse files</span></span>
         <small>Supported: {fileLabel}. Conversion happens in your browser.</small>
@@ -55,7 +56,7 @@ const { title, pageTitle, description, format, accepted, fileLabel, details, sup
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
       <h2>Related converters</h2>
       <ul class="pdf-related">{relatedTools.map((tool) => <li><a href={tool.href}>{tool.label}</a></li>)}</ul>
-      <a class="inline-link" href="/#converters">Explore all file converters <span aria-hidden="true">→</span></a>
+      <a class="inline-link" href="/#image-tools">Explore all image tools</a>
     </article>
   </main>
 </SiteLayout>

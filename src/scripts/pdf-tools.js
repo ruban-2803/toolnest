@@ -47,6 +47,23 @@ function loadPdf(file, PDFDocument) {
     });
 }
 
+function makeArrowIcon(direction) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.8");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", direction === "up" ? "M12 19V5M5 12l7-7 7 7" : "M12 5v14m7-7-7 7-7-7");
+  svg.append(path);
+  return svg;
+}
+
 function renderFileList(root, entries, { images, canReorder, onChange }) {
   root.replaceChildren();
   for (const [index, entry] of entries.entries()) {
@@ -72,14 +89,14 @@ function renderFileList(root, entries, { images, canReorder, onChange }) {
       const up = document.createElement("button");
       up.type = "button";
       up.className = "pdf-row-button";
-      up.textContent = "↑";
+      up.append(makeArrowIcon("up"));
       up.setAttribute("aria-label", `Move ${entry.file.name} up`);
       up.disabled = index === 0;
       up.addEventListener("click", () => onChange(index, index - 1));
       const down = document.createElement("button");
       down.type = "button";
       down.className = "pdf-row-button";
-      down.textContent = "↓";
+      down.append(makeArrowIcon("down"));
       down.setAttribute("aria-label", `Move ${entry.file.name} down`);
       down.disabled = index === entries.length - 1;
       down.addEventListener("click", () => onChange(index, index + 1));
@@ -178,6 +195,14 @@ export async function rotatePdf(file, rotation, PDFDocument, makeDegrees) {
     page.setRotation(makeDegrees((page.getRotation().angle + rotation) % 360));
   }
   return document.save();
+}
+
+export async function compressPdf(file, PDFDocument) {
+  const document = await loadPdf(file, PDFDocument);
+  if (document.getPageCount() > 200) {
+    throw new Error("This PDF has more than 200 pages. Split it into smaller documents first.");
+  }
+  return document.save({ useObjectStreams: true, objectsPerTick: 25 });
 }
 
 function installPdfTool(card) {

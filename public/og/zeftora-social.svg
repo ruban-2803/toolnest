@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Zeftora — useful tools, without the fuss</title>
+  <desc id="description">Private browser-based PDF, image, data and text tools.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11152b"/>
+      <stop offset="1" stop-color="#20204a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9588ff"/>
+      <stop offset="1" stop-color="#35c7df"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#7064ff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#7064ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <circle cx="1020" cy="90" r="360" fill="url(#glow)"/>
+  <circle cx="80" cy="600" r="260" fill="url(#glow)" opacity=".55"/>
+  <rect x="76" y="74" width="66" height="66" rx="20" fill="url(#accent)"/>
+  <path d="M92 91h34v8l-21 25h21v8H92v-8l21-25H92z" fill="#fff"/>
+  <text x="164" y="120" fill="#fff" font-family="Arial, sans-serif" font-size="44" font-weight="700">Zeftora</text>
+  <text x="78" y="270" fill="#fff" font-family="Arial, sans-serif" font-size="62" font-weight="700">Useful tools,</text>
+  <text x="78" y="345" fill="url(#accent)" font-family="Arial, sans-serif" font-size="62" font-weight="700">without the fuss.</text>
+  <text x="82" y="420" fill="#c6c9df" font-family="Arial, sans-serif" font-size="28">PDF, image, data and text tools — processed in your browser.</text>
+  <g font-family="Arial, sans-serif" font-size="21" font-weight="700">
+    <rect x="80" y="490" width="168" height="58" rx="16" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".14"/>
+    <text x="112" y="527" fill="#fff">PDF tools</text>
+    <rect x="266" y="490" width="190" height="58" rx="16" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".14"/>
+    <text x="296" y="527" fill="#fff">Image tools</text>
+    <rect x="474" y="490" width="180" height="58" rx="16" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".14"/>
+    <text x="504" y="527" fill="#fff">Data tools</text>
+    <rect x="672" y="490" width="172" height="58" rx="16" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".14"/>
+    <text x="702" y="527" fill="#fff">Text tools</text>
+  </g>
+</svg>

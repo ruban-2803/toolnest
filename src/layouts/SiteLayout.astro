@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import "../styles/rebrand.css";
+import Icon from "../components/Icon.astro";
 
 interface Props {
   title: string;
@@ -13,12 +14,14 @@ const { title, description, pageName, applicationName } = Astro.props;
 const requestedPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const canonicalPath = requestedPath === "/" ? "/" : `${requestedPath}/`;
 const canonicalUrl = new URL(canonicalPath, Astro.site).href;
+const socialImage = new URL("/og/zeftora-social.png", Astro.site).href;
 const breadcrumbName = pageName ?? title.replace(/\s*[|—-]\s*Zeftora\s*$/i, "").trim();
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Zeftora",
   url: new URL("/", Astro.site).href,
+  image: socialImage,
   inLanguage: "en"
 };
 const pageSchemas = canonicalPath === "/" ? [] : [{
@@ -48,6 +51,16 @@ if (applicationName) {
     <meta name="google-site-verification" content="XsSU65fVzmV8Jk7wr0tUxSa3zn18GXfZ5krbzOXUN_k" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f6f7fc" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem("zeftora-theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#0c1020";
+        }
+      } catch (error) {
+        console.warn("Unable to read the saved theme preference.", error);
+      }
+    </script>
     <meta name="description" content={description} />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href={canonicalUrl} />
@@ -56,7 +69,16 @@ if (applicationName) {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Zeftora browser-based PDF, image, data and text tools" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content="Zeftora browser-based PDF, image, data and text tools" />
     <script type="application/ld+json" set:html={JSON.stringify(websiteSchema).replace(/</g, "\\u003c")} />
     {pageSchemas.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />)}
     <title>{title}</title>
@@ -88,9 +110,9 @@ if (applicationName) {
         </nav>
         <div class="header-actions">
           <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
-            <span class="theme-toggle-icon" aria-hidden="true">◐</span><span class="theme-toggle-label">Theme</span>
+              <span class="theme-toggle-icon"><Icon name="moon" size={17} /><Icon name="sun" size={17} /></span><span class="theme-toggle-label">Theme</span>
           </button>
-          <a class="header-cta" href="/#tools">Explore tools <span aria-hidden="true">↗</span></a>
+          <a class="header-cta" href="/#tools">Explore tools <Icon name="arrow-up-right" size={15} /></a>
         </div>
       </div>
     </header>
