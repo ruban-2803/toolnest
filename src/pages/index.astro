@@ -1,6 +1,5 @@
 ---
 import Icon from "../components/Icon.astro";
-import TextTool from "../components/TextTool.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 
 const title = "Free PDF, Image & Data Tools — Zeftora";
@@ -126,14 +125,6 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
         </a>)}
       </div>
     </section>)}
-
-    <section class="tools-section text-utilities-section" aria-labelledby="text-utilities-heading">
-      <div class="section-heading">
-        <div><div class="eyebrow">QUICK TEXT UTILITIES</div><h2 id="text-utilities-heading">Try a text tool <span>right here.</span></h2></div>
-        <p>These lightweight tools work in your browser. Visit a dedicated tool page for its guide and related resources.</p>
-      </div>
-      <TextTool tool="all" />
-    </section>
 
     <section class="about-section" id="about">
       <div class="about-mark"><Icon name="shield" size={30} /></div>

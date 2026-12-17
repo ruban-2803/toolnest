@@ -1934,10 +1934,6 @@ textarea:focus-visible {
   color: var(--cyan);
 }
 
-.text-utilities-section {
-  padding-top: 10px;
-}
-
 .text-tool-card {
   max-width: 100%;
 }
