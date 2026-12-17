@@ -1,7 +1,14 @@
+import { getFailureCategory, getFileSizeRange, trackEvent } from "./analytics.js";
+
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_PIXELS = 24_000_000;
 const MAX_DIMENSION = 12_000;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+function imageFormat(type) {
+  if (type === "image/jpeg") return "jpg";
+  return type.startsWith("image/") ? type.slice("image/".length) : undefined;
+}
 
 function setStatus(status, message, state = "") {
   status.textContent = message;
@@ -49,6 +56,13 @@ function installOptimizer(card) {
   input.addEventListener("change", () => {
     revokeDownload(download);
     const file = input.files?.[0];
+    trackEvent("file_selected", {
+      toolId: document.body.dataset.toolId,
+      inputFormat: imageFormat(file?.type ?? ""),
+      outputFormat: mode === "compress-image" ? imageFormat(outputFormat.value) : imageFormat(file?.type ?? ""),
+      fileSizeRange: file ? getFileSizeRange(file.size) : undefined,
+      fileCount: file ? 1 : 0
+    });
     selectedFile.textContent = file ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB` : "No image selected";
     if (!file) {
       if (widthInput) widthInput.value = "";
@@ -58,10 +72,24 @@ function installOptimizer(card) {
     }
     if (!isSupportedImage(file)) {
       setStatus(status, "Choose a JPG, PNG or WEBP image.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        outputFormat: mode === "compress-image" ? imageFormat(outputFormat.value) : undefined,
+        failureCategory: "unsupported_format",
+        fileCount: 1
+      });
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
       setStatus(status, "This image is larger than the 20 MB limit.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: imageFormat(file.type),
+        outputFormat: mode === "compress-image" ? imageFormat(outputFormat.value) : imageFormat(file.type),
+        fileSizeRange: getFileSizeRange(file.size),
+        failureCategory: "size_limit",
+        fileCount: 1
+      });
       return;
     }
     if (mode === "resize-image") {
@@ -97,15 +125,33 @@ function installOptimizer(card) {
     const file = input.files?.[0];
     if (!file) {
       setStatus(status, "Choose an image before processing.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        failureCategory: "invalid_file"
+      });
       input.focus();
       return;
     }
     if (!isSupportedImage(file)) {
       setStatus(status, "Choose a JPG, PNG or WEBP image.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        outputFormat: mode === "compress-image" ? imageFormat(outputFormat.value) : undefined,
+        failureCategory: "unsupported_format",
+        fileCount: 1
+      });
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
       setStatus(status, "This image is larger than the 20 MB limit.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: imageFormat(file.type),
+        outputFormat: mode === "compress-image" ? imageFormat(outputFormat.value) : imageFormat(file.type),
+        fileSizeRange: getFileSizeRange(file.size),
+        failureCategory: "size_limit",
+        fileCount: 1
+      });
       return;
     }
 
@@ -115,6 +161,15 @@ function installOptimizer(card) {
     input.disabled = true;
     revokeDownload(download);
     setStatus(status, "Processing image in your browser…");
+    const startedAt = performance.now();
+    const inputFormat = imageFormat(file.type);
+    trackEvent("conversion_started", {
+      toolId: document.body.dataset.toolId,
+      inputFormat,
+      outputFormat: mode === "compress-image" ? imageFormat(outputFormat.value) : inputFormat,
+      fileSizeRange: getFileSizeRange(file.size),
+      fileCount: 1
+    });
     let bitmap;
     try {
       bitmap = await createImageBitmap(file);
@@ -163,8 +218,25 @@ function installOptimizer(card) {
         ? `${reduction}% smaller`
         : "the result is not smaller than the original";
       setStatus(status, `${mode === "resize-image" ? `${outputWidth} × ${outputHeight}` : type.replace("image/", "").toUpperCase()} image ready (${(blob.size / 1024).toFixed(1)} KB; ${sizeNote}).`, "success");
+      trackEvent("conversion_success", {
+        toolId: document.body.dataset.toolId,
+        inputFormat,
+        outputFormat: imageFormat(type),
+        fileSizeRange: getFileSizeRange(file.size),
+        fileCount: 1,
+        durationMs: performance.now() - startedAt
+      });
     } catch (error) {
       setStatus(status, error instanceof Error ? error.message : "Could not process this image. Try another file.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat,
+        outputFormat: mode === "compress-image" ? imageFormat(outputFormat.value) : inputFormat,
+        fileSizeRange: getFileSizeRange(file.size),
+        failureCategory: getFailureCategory(error),
+        fileCount: 1,
+        durationMs: performance.now() - startedAt
+      });
     } finally {
       bitmap?.close();
       busy = false;

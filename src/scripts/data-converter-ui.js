@@ -1,3 +1,5 @@
+import { getFailureCategory, trackEvent } from "./analytics.js";
+
 function setStatus(status, message, state = "") {
   status.textContent = message;
   status.className = `converter-status${state ? ` ${state}` : ""}`;
@@ -40,6 +42,14 @@ if (typeof document !== "undefined") {
       output.value = "";
       convertButton.disabled = true;
       setStatus(status, "Loading converter and processing locally in your browser…");
+      const startedAt = performance.now();
+      const [inputFormat, outputFormat] = format.split("-to-");
+      trackEvent("conversion_started", {
+        toolId: document.body.dataset.toolId,
+        inputFormat,
+        outputFormat,
+        fileCount: 1
+      });
       try {
         const converterModule = await import("./data-converters.js");
         const convert = {
@@ -63,8 +73,23 @@ if (typeof document !== "undefined") {
         download.download = `${format}.${converter.dataset.extension}`;
         download.hidden = false;
         setStatus(status, "Conversion complete. Your data was not uploaded.", "success");
+        trackEvent("conversion_success", {
+          toolId: document.body.dataset.toolId,
+          inputFormat,
+          outputFormat,
+          fileCount: 1,
+          durationMs: performance.now() - startedAt
+        });
       } catch (error) {
         setStatus(status, error instanceof Error ? error.message : "Conversion failed. Check your input and try again.", "error");
+        trackEvent("conversion_failed", {
+          toolId: document.body.dataset.toolId,
+          inputFormat,
+          outputFormat,
+          failureCategory: getFailureCategory(error),
+          fileCount: 1,
+          durationMs: performance.now() - startedAt
+        });
       } finally {
         convertButton.disabled = false;
       }

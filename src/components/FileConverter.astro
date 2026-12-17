@@ -1,6 +1,7 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Icon from "./Icon.astro";
+import ToolFeedback from "./ToolFeedback.astro";
 
 interface Props {
   title: string;
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const { title, pageTitle, description, format, accepted, fileLabel, details, supported, instructions, faqs, relatedTools } = Astro.props;
+const supportsBatch = ["png-to-jpg", "jpg-to-png", "png-to-webp", "jpg-to-webp", "webp-to-jpg"].includes(format);
 ---
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page">
@@ -28,22 +30,26 @@ const { title, pageTitle, description, format, accepted, fileLabel, details, sup
 
     <section class="content-card converter-card" data-converter={format} aria-label={title}>
       <label class="upload-zone" data-drop-zone for={`${format}-file`}>
-        <input id={`${format}-file`} class="converter-input" type="file" accept={accepted} />
+        <input id={`${format}-file`} class="converter-input" type="file" accept={accepted} multiple={supportsBatch} />
         <span class="upload-icon"><Icon name="upload" size={22} /></span>
-        <strong>Drop your {fileLabel} file here</strong>
+        <strong>{supportsBatch ? `Drop one or more ${fileLabel} files here` : `Drop your ${fileLabel} file here`}</strong>
         <span class="upload-prompt">or <span class="upload-browse">browse files</span></span>
-        <small>Supported: {fileLabel}. Conversion happens in your browser.</small>
+        <small>{supportsBatch ? "Up to 10 images · 20 MB each · 50 MB total · 24 MP per image. " : "Supported: "}{fileLabel}. Conversion happens in your browser.</small>
       </label>
       <img class="file-preview-image" data-file-preview alt="Preview of the selected image" hidden />
       <p class="selected-file" aria-live="polite">No file selected</p>
       <div class="converter-actions">
         <button class="small-primary" type="button" data-convert>Convert file</button>
         <a class="small-primary download-result" hidden>Download converted file</a>
+        <button class="format-button" type="button" data-batch-prepare hidden>Prepare ZIP file</button>
+        <a class="format-button" data-batch-download hidden>Download ZIP</a>
         <button class="format-button" type="button" data-reset hidden>Reset</button>
       </div>
+      <div class="batch-results" data-batch-results hidden role="list" aria-label="Batch conversion results" aria-live="polite"></div>
       <p class="converter-status" role="status" aria-live="polite">Choose a file to get started.</p>
       <p class="converter-privacy">Your file is processed locally in your browser and is never uploaded.</p>
     </section>
+    <ToolFeedback />
 
     <article class="converter-details">
       <h2>About this converter</h2>

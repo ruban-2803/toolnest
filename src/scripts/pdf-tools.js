@@ -1,3 +1,5 @@
+import { getFailureCategory, getFileSizeRange, trackEvent } from "./analytics.js";
+
 export function parsePageRanges(source, pageCount) {
   if (!Number.isInteger(pageCount) || pageCount < 1) {
     throw new Error("The PDF does not contain any pages.");
@@ -250,6 +252,14 @@ function installPdfTool(card) {
 
   input.addEventListener("change", async () => {
     const selectedFiles = [...(input.files ?? [])];
+    const totalBytes = selectedFiles.reduce((total, file) => total + file.size, 0);
+    trackEvent("file_selected", {
+      toolId: document.body.dataset.toolId,
+      inputFormat: tool === "images-to-pdf" ? undefined : "pdf",
+      outputFormat: "pdf",
+      fileSizeRange: selectedFiles.length ? getFileSizeRange(totalBytes) : undefined,
+      fileCount: selectedFiles.length
+    });
     clearSelection();
     entries = selectedFiles.map((file) => ({
       file,
@@ -277,6 +287,14 @@ function installPdfTool(card) {
         if (entries[0]?.file !== selectedFile) return;
         pageCount.textContent = "";
         setStatus(status, error instanceof Error ? error.message : "Could not read this PDF.", "error");
+        trackEvent("conversion_failed", {
+          toolId: document.body.dataset.toolId,
+          inputFormat: "pdf",
+          outputFormat: "pdf",
+          fileSizeRange: getFileSizeRange(selectedFile.size),
+          failureCategory: getFailureCategory(error),
+          fileCount: 1
+        });
       }
     }
   });
@@ -284,15 +302,36 @@ function installPdfTool(card) {
   processButton.addEventListener("click", async () => {
     if (!entries.length) {
       setStatus(status, "Choose files before starting.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        outputFormat: "pdf",
+        failureCategory: "invalid_file"
+      });
       input.focus();
       return;
     }
     if (tool === "merge-pdf" && entries.length < 2) {
       setStatus(status, "Select at least two PDF files to merge.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: "pdf",
+        outputFormat: "pdf",
+        failureCategory: "invalid_file",
+        fileCount: entries.length
+      });
       return;
     }
     busy = true;
     const selectedEntries = [...entries];
+    const startedAt = performance.now();
+    const totalBytes = selectedEntries.reduce((total, entry) => total + entry.file.size, 0);
+    trackEvent("conversion_started", {
+      toolId: document.body.dataset.toolId,
+      inputFormat: tool === "images-to-pdf" ? undefined : "pdf",
+      outputFormat: "pdf",
+      fileSizeRange: getFileSizeRange(totalBytes),
+      fileCount: selectedEntries.length
+    });
     processButton.disabled = true;
     resetButton.disabled = true;
     input.disabled = true;
@@ -322,8 +361,25 @@ function installPdfTool(card) {
       download.download = filename;
       download.hidden = false;
       setStatus(status, "Done — your PDF is ready to download. Your files were not uploaded.", "success");
+      trackEvent("conversion_success", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: tool === "images-to-pdf" ? undefined : "pdf",
+        outputFormat: "pdf",
+        fileSizeRange: getFileSizeRange(totalBytes),
+        fileCount: selectedEntries.length,
+        durationMs: performance.now() - startedAt
+      });
     } catch (error) {
       setStatus(status, error instanceof Error ? error.message : "PDF processing failed. Check the file and try again.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: tool === "images-to-pdf" ? undefined : "pdf",
+        outputFormat: "pdf",
+        fileSizeRange: getFileSizeRange(totalBytes),
+        failureCategory: getFailureCategory(error),
+        fileCount: selectedEntries.length,
+        durationMs: performance.now() - startedAt
+      });
     } finally {
       busy = false;
       processButton.disabled = false;

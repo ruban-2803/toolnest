@@ -1,3 +1,5 @@
+import { getFailureCategory, trackEvent } from "./analytics.js";
+
 const counterInput = document.querySelector("#counter-input");
 if (counterInput) {
   const wordCount = document.querySelector("#word-count");
@@ -40,13 +42,41 @@ if (formatterInput) {
 
   document.querySelectorAll("[data-format]").forEach((button) => {
     button.addEventListener("click", () => {
+      const startedAt = performance.now();
+      trackEvent("conversion_started", { toolId: document.body.dataset.toolId, inputFormat: "text", outputFormat: "text", fileCount: 1 });
       if (!formatterInput.value) {
         formatterStatus.textContent = "Add some text first.";
         formatterInput.focus();
+        trackEvent("conversion_failed", {
+          toolId: document.body.dataset.toolId,
+          inputFormat: "text",
+          outputFormat: "text",
+          failureCategory: "invalid_file",
+          fileCount: 1
+        });
         return;
       }
-      formatterInput.value = transforms[button.dataset.format](formatterInput.value);
-      formatterStatus.textContent = "Text updated. Your original text was replaced.";
+      try {
+        formatterInput.value = transforms[button.dataset.format](formatterInput.value);
+        formatterStatus.textContent = "Text updated. Your original text was replaced.";
+        trackEvent("conversion_success", {
+          toolId: document.body.dataset.toolId,
+          inputFormat: "text",
+          outputFormat: "text",
+          fileCount: 1,
+          durationMs: performance.now() - startedAt
+        });
+      } catch (error) {
+        formatterStatus.textContent = error instanceof Error ? error.message : "Text could not be formatted.";
+        trackEvent("conversion_failed", {
+          toolId: document.body.dataset.toolId,
+          inputFormat: "text",
+          outputFormat: "text",
+          failureCategory: getFailureCategory(error),
+          fileCount: 1,
+          durationMs: performance.now() - startedAt
+        });
+      }
     });
   });
   document.querySelector("#formatter-clear").addEventListener("click", () => {
@@ -73,9 +103,18 @@ if (jsonInput) {
 
   function processJSON(mode) {
     const source = jsonInput.value.trim();
+    const startedAt = performance.now();
+    trackEvent("conversion_started", { toolId: document.body.dataset.toolId, inputFormat: "json", outputFormat: "json", fileCount: 1 });
     if (!source) {
       jsonStatus.textContent = "Paste JSON above to get started.";
       jsonStatus.className = "json-status";
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: "json",
+        outputFormat: "json",
+        failureCategory: "invalid_file",
+        fileCount: 1
+      });
       return;
     }
     try {
@@ -84,9 +123,24 @@ if (jsonInput) {
       if (mode === "minify") jsonInput.value = JSON.stringify(parsed);
       jsonStatus.textContent = mode === "validate" ? "Valid JSON — no syntax errors found." : `Success — JSON ${mode === "format" ? "formatted." : "minified."}`;
       jsonStatus.className = "json-status success";
+      trackEvent("conversion_success", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: "json",
+        outputFormat: "json",
+        fileCount: 1,
+        durationMs: performance.now() - startedAt
+      });
     } catch (error) {
       jsonStatus.textContent = `Invalid JSON: ${error.message}`;
       jsonStatus.className = "json-status error";
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: "json",
+        outputFormat: "json",
+        failureCategory: getFailureCategory(error),
+        fileCount: 1,
+        durationMs: performance.now() - startedAt
+      });
     }
   }
 

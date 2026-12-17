@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import ToolFeedback from "./ToolFeedback.astro";
 
 interface FAQ {
   question: string;
@@ -32,28 +33,28 @@ const {
 const isXML = format.endsWith("xml");
 const rootName = "root";
 const extension = format === "json-to-yaml" ? "yaml" : format === "json-to-xml" ? "xml" : "json";
-const otherDirection = format === "json-to-yaml" ? { href: "/yaml-to-json/", label: "YAML to JSON" }
-  : format === "yaml-to-json" ? { href: "/json-to-yaml/", label: "JSON to YAML" }
-    : format === "json-to-xml" ? { href: "/xml-to-json/", label: "XML to JSON" }
-      : { href: "/json-to-xml/", label: "JSON to XML" };
+const otherDirection = format === "json-to-yaml" ? { href: "/tools/yaml-to-json/", label: "YAML to JSON" }
+  : format === "yaml-to-json" ? { href: "/tools/json-to-yaml/", label: "JSON to YAML" }
+    : format === "json-to-xml" ? { href: "/tools/xml-to-json/", label: "XML to JSON" }
+      : { href: "/tools/json-to-xml/", label: "JSON to XML" };
 const relatedTools = format.includes("yaml")
   ? [
-      { href: "/json-to-yaml/", label: "JSON to YAML" },
-      { href: "/yaml-to-json/", label: "YAML to JSON" },
-      { href: "/json-to-xml/", label: "JSON to XML" },
-      { href: "/xml-to-json/", label: "XML to JSON" }
+      { href: "/tools/json-to-yaml/", label: "JSON to YAML" },
+      { href: "/tools/yaml-to-json/", label: "YAML to JSON" },
+      { href: "/tools/json-to-xml/", label: "JSON to XML" },
+      { href: "/tools/xml-to-json/", label: "XML to JSON" }
     ]
   : format === "json-to-xml"
     ? [
-        { href: "/xml-to-json/", label: "XML to JSON" },
-        { href: "/json-to-yaml/", label: "JSON to YAML" },
-        { href: "/yaml-to-json/", label: "YAML to JSON" },
+        { href: "/tools/xml-to-json/", label: "XML to JSON" },
+        { href: "/tools/json-to-yaml/", label: "JSON to YAML" },
+        { href: "/tools/yaml-to-json/", label: "YAML to JSON" },
         { href: "/tools/json-formatter/", label: "JSON Formatter" }
       ]
     : [
-        { href: "/json-to-xml/", label: "JSON to XML" },
-        { href: "/json-to-yaml/", label: "JSON to YAML" },
-        { href: "/yaml-to-json/", label: "YAML to JSON" },
+        { href: "/tools/json-to-xml/", label: "JSON to XML" },
+        { href: "/tools/json-to-yaml/", label: "JSON to YAML" },
+        { href: "/tools/yaml-to-json/", label: "YAML to JSON" },
         { href: "/tools/json-formatter/", label: "JSON Formatter" }
       ];
 ---
@@ -91,6 +92,8 @@ const relatedTools = format.includes("yaml")
       <p class="converter-status" data-status role="status" aria-live="polite">Paste or type {inputLabel} to get started. Your data stays in this browser.</p>
       <p class="converter-privacy">Conversion happens locally in your browser. Your input is never uploaded.</p>
     </section>
+
+    <ToolFeedback />
 
     <article class="converter-details data-converter-details">
       <h2>About this converter</h2>

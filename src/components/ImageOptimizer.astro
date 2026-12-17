@@ -1,6 +1,7 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Icon from "./Icon.astro";
+import ToolFeedback from "./ToolFeedback.astro";
 
 interface FAQ {
   question: string;
@@ -54,6 +55,7 @@ const isResize = mode === "resize-image";
       <p class="converter-status" data-status role="status" aria-live="polite">Choose an image to get started.</p>
       <p class="converter-privacy">Your image is processed locally in your browser and is never uploaded.</p>
     </section>
+    <ToolFeedback />
     <article class="converter-details">
       <h2>About this image tool</h2>
       <p>{details}</p>

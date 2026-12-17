@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFile, readdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { getFailureCategory, getFileSizeRange, sanitizeAnalyticsProperties } from "../src/scripts/analytics.js";
+import { addRecentTool, MAX_RECENT_TOOLS, normalizeRecentTools } from "../src/scripts/recent-tools.js";
+import { formatSitemapPath } from "../src/scripts/sitemap-paths.js";
+
+const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
+
+async function findFiles(directory, extension) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = await Promise.all(entries.map((entry) => {
+    const fullPath = `${directory}/${entry.name}`;
+    return entry.isDirectory() ? findFiles(fullPath, extension) : entry.name.endsWith(extension) ? [fullPath] : [];
+  }));
+  return files.flat();
+}
+
+test("analytics accepts only allowlisted, non-identifying properties", () => {
+  const properties = sanitizeAnalyticsProperties({
+    toolId: "png-to-jpg",
+    inputFormat: "png",
+    outputFormat: "jpg",
+    fileSizeRange: "1-10mb",
+    fileCount: 2,
+    filename: "private-name.png",
+    content: "private text",
+    exactBytes: 12345,
+    email: "private@example.test"
+  });
+
+  assert.deepEqual(properties, {
+    toolId: "png-to-jpg",
+    inputFormat: "png",
+    outputFormat: "jpg",
+    fileSizeRange: "1-10mb",
+    fileCount: 2
+  });
+});
+
+test("analytics buckets file sizes and classifies common failures", () => {
+  assert.equal(getFileSizeRange(1024), "lt1mb");
+  assert.equal(getFileSizeRange(2 * 1024 * 1024), "1-10mb");
+  assert.equal(getFileSizeRange(12 * 1024 * 1024), "10-50mb");
+  assert.equal(getFileSizeRange(51 * 1024 * 1024), "gt50mb");
+  assert.equal(getFailureCategory(new Error("Invalid JSON syntax")), "parse_failed");
+});
+
+test("recent tool history validates IDs, deduplicates, sorts, and caps entries", () => {
+  const source = [
+    { id: "png-to-jpg", timestamp: 2 },
+    { id: "merge-pdf", timestamp: 3 },
+    { id: "../unsafe", timestamp: 4 },
+    ...Array.from({ length: MAX_RECENT_TOOLS + 2 }, (_, index) => ({
+      id: `tool-${index}`,
+      timestamp: index + 10
+    })),
+    { id: "png-to-jpg", timestamp: 20 }
+  ];
+
+  const normalized = normalizeRecentTools(source);
+  assert.equal(normalized.length, MAX_RECENT_TOOLS);
+  assert.equal(normalized[0].id, "png-to-jpg");
+  assert.equal(normalized[0].timestamp, 20);
+  assert.ok(normalized.every(({ id, timestamp }) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(id) && timestamp > 0));
+});
+
+test("adding a recent tool moves it to the front without storing other data", () => {
+  const entries = addRecentTool([{ id: "merge-pdf", timestamp: 10 }], "word-counter", 20);
+  assert.deepEqual(entries, [
+    { id: "word-counter", timestamp: 20 },
+    { id: "merge-pdf", timestamp: 10 }
+  ]);
+});
+
+test("static internal links resolve to a page, public asset, or configured redirect", async () => {
+  const [pageFiles, sourceFiles, publicFiles, config] = await Promise.all([
+    findFiles(`${repositoryRoot}/src/pages`, ".astro"),
+    findFiles(`${repositoryRoot}/src/pages`, ".astro").then((pages) => findFiles(`${repositoryRoot}/src/components`, ".astro").then((components) => [...pages, ...components])),
+    findFiles(`${repositoryRoot}/public`, ""),
+    readFile(`${repositoryRoot}/astro.config.mjs`, "utf8")
+  ]);
+  const routes = new Set(pageFiles.map((file) => {
+    const relative = file.slice(`${repositoryRoot}/src/pages/`.length).replaceAll("\\", "/");
+    return formatSitemapPath(`./${relative}`);
+  }));
+  const assets = new Set(publicFiles.map((file) => `/${file.slice(`${repositoryRoot}/public/`.length).replaceAll("\\", "/")}`));
+  const redirects = new Map([...config.matchAll(/"([^"]+)":\s*"([^"]+)"/gu)].map(([, from, to]) => [from, to]));
+  const hrefPattern = /\bhref\s*=\s*["'](\/[^"']*)["']|\bhref\s*:\s*["'](\/[^"']*)["']/gu;
+  const brokenLinks = [];
+
+  for (const file of sourceFiles) {
+    const source = await readFile(file, "utf8");
+    for (const match of source.matchAll(hrefPattern)) {
+      const href = match[1] ?? match[2];
+      const pathname = new URL(href, "https://zeftora.test").pathname;
+      if (!routes.has(pathname) && !assets.has(pathname) && !redirects.has(pathname)) {
+        brokenLinks.push(`${file.slice(repositoryRoot.length + 1)} → ${pathname}`);
+      }
+    }
+  }
+
+  assert.deepEqual(brokenLinks, []);
+});

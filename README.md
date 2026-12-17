@@ -7,7 +7,9 @@ A lightweight, browser-based online tools platform built with Astro. The current
 - Word counter, text formatter, and JSON formatter
 - About, privacy policy, and contact pages
 
-Tools that process files or text run in the visitor's browser; files are not uploaded to an application server. Image processing uses the Canvas API; PDF creation and editing use pdf-lib; PDF rendering uses PDF.js; YAML and XML data conversion use js-yaml and fast-xml-parser.
+Tools that process files or text run in the visitor's browser; files are not uploaded to an application server. Image processing uses the Canvas API; multi-image conversions can be downloaded together as a ZIP; PDF creation and editing use pdf-lib; PDF rendering uses PDF.js; YAML and XML data conversion use js-yaml and fast-xml-parser.
+
+The homepage can show up to eight recently opened tools. It stores only tool IDs and timestamps in this browser's local storage; use **Clear history** to remove them. Five image converters support up to 10 files per batch, 20 MB per image, and 50 MB total input. Converted files can be downloaded individually or together as a ZIP.
 
 The XML converters use the existing `urn:toolnest:json` namespace to preserve JSON value types, arrays, empty objects and null values where possible. The namespace is retained for compatibility with earlier exports. XML attributes become `@` properties, text mixed with attributes or child elements becomes `#text`, and repeated XML elements become arrays. General XML does not carry JSON types, and mixed-content ordering cannot be represented by this mapping.
 
@@ -36,11 +38,13 @@ The production site is hosted on the existing Cloudflare Workers project. The As
 ## Contact details
 No contact email is currently configured. To add one, set `CONTACT_EMAIL` in `src/pages/contact.astro` to a real, monitored address.
 
-Cloudflare Web Analytics is loaded once from the shared layout. Advertising is not implemented. Update the privacy policy if additional services affect data practices.
+Cloudflare Web Analytics is loaded once from the shared layout. A separate, allowlisted event layer is disabled by default and never includes filenames, input text, file contents, exact file sizes, or personal data. To connect it to an already-loaded event provider, set `PUBLIC_ANALYTICS_PROVIDER` to `umami` or `custom`; the former calls the provider's `umami.track` API, and the latter calls `window.zeftoraAnalyticsProvider(name, properties)`. The default `none` setting only dispatches sanitized `zeftora:analytics` browser events and makes no external event-provider calls. The site does not load an additional analytics provider automatically. Advertising is not implemented. Update the privacy policy if additional services affect data practices.
+
+Tool feedback is deliberately disabled until a secure persistence service is configured. To enable it, load `window.zeftoraFeedbackProvider({ toolId, vote })` before the shared page script; resolve only after the backend confirms storage. The UI accepts `true` or `{ stored: true }` as confirmation and sends only the tool ID and yes/no vote. Do not collect file names, file contents, or entered text.
 
 ## Search engine setup
 
-The canonical site origin is configured as `https://toolnest.rubiksruban.workers.dev` in `astro.config.mjs`. If the site moves to a custom domain later, update the `site` value there. The static build generates `/sitemap.xml` from the public Astro pages, and `/robots.txt` points crawlers to that sitemap.
+The canonical site origin is configured as `SITE_ORIGIN` in `src/config/site.js` and consumed by `astro.config.mjs`. If the site moves to a custom domain later, update that constant. The static build generates `/sitemap.xml` from the public Astro pages, and `/robots.txt` points crawlers to that sitemap.
 
 To prepare Google Search Console:
 1. Open [Google Search Console](https://search.google.com/search-console/) and choose **Add property**.
@@ -54,7 +58,7 @@ For privacy-conscious usage measurement, use Cloudflare Web Analytics page-level
 
 `src/layouts/SiteLayout.astro` provides shared navigation, theme controls, metadata, analytics, and the footer. Public routes live under `src/pages/`; dedicated tools use `/tools/<tool-name>/`. Reusable interfaces are in `src/components/`, browser-side processing is in `src/scripts/`, and shared design tokens and styles are in `src/styles/`.
 
-The original top-level PDF and data tool URLs remain the canonical pages. Equivalent `/tools/<tool-name>/` paths redirect to them through `astro.config.mjs`.
+Tool pages use canonical `/tools/<tool-name>/` URLs. Previous top-level PDF and data URLs redirect to their new locations through `astro.config.mjs`.
 
 The public sitemap is generated from Astro pages and helper logic:
 

@@ -1,5 +1,6 @@
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { compressPdf } from "./pdf-tools.js";
+import { getFailureCategory, getFileSizeRange, trackEvent } from "./analytics.js";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_RASTER_PAGES = 20;
@@ -43,6 +44,13 @@ function installUtility(card) {
     revokeDownload(download);
     clearResults(results);
     const file = input.files?.[0];
+    trackEvent("file_selected", {
+      toolId: document.body.dataset.toolId,
+      inputFormat: "pdf",
+      outputFormat: mode === "pdf-to-jpg" ? "jpg" : "pdf",
+      fileSizeRange: file ? getFileSizeRange(file.size) : undefined,
+      fileCount: file ? 1 : 0
+    });
     selectedFile.textContent = file ? `${file.name} · ${formatSize(file.size)}` : "No PDF selected";
     if (!file) {
       setStatus(status, "Choose a PDF to get started.");
@@ -50,10 +58,25 @@ function installUtility(card) {
     }
     if (file.type !== "application/pdf" && !/\.pdf$/iu.test(file.name)) {
       setStatus(status, "Choose a PDF file.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: "pdf",
+        outputFormat: mode === "pdf-to-jpg" ? "jpg" : "pdf",
+        failureCategory: "unsupported_format",
+        fileCount: 1
+      });
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
       setStatus(status, "This PDF is larger than the 50 MB limit.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: "pdf",
+        outputFormat: mode === "pdf-to-jpg" ? "jpg" : "pdf",
+        fileSizeRange: getFileSizeRange(file.size),
+        failureCategory: "size_limit",
+        fileCount: 1
+      });
       return;
     }
     setStatus(status, "PDF ready. Processing stays in your browser.");
@@ -63,11 +86,24 @@ function installUtility(card) {
     const file = input.files?.[0];
     if (!file) {
       setStatus(status, "Choose a PDF before processing.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        outputFormat: mode === "pdf-to-jpg" ? "jpg" : "pdf",
+        failureCategory: "invalid_file"
+      });
       input.focus();
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
       setStatus(status, "This PDF is larger than the 50 MB limit.", "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: "pdf",
+        outputFormat: mode === "pdf-to-jpg" ? "jpg" : "pdf",
+        fileSizeRange: getFileSizeRange(file.size),
+        failureCategory: "size_limit",
+        fileCount: 1
+      });
       return;
     }
     busy = true;
@@ -77,6 +113,14 @@ function installUtility(card) {
     revokeDownload(download);
     clearResults(results);
     setStatus(status, "Reading and processing the PDF locally…");
+    const startedAt = performance.now();
+    trackEvent("conversion_started", {
+      toolId: document.body.dataset.toolId,
+      inputFormat: "pdf",
+      outputFormat: mode === "pdf-to-jpg" ? "jpg" : "pdf",
+      fileSizeRange: getFileSizeRange(file.size),
+      fileCount: 1
+    });
     let pdfDocument;
 
     try {
@@ -91,6 +135,14 @@ function installUtility(card) {
         download.hidden = false;
         const change = Math.round((1 - blob.size / file.size) * 100);
         setStatus(status, `PDF optimized: ${formatSize(file.size)} → ${formatSize(blob.size)} (${change > 0 ? `${change}% smaller` : "already compact or larger after rewriting"}).`, "success");
+        trackEvent("conversion_success", {
+          toolId: document.body.dataset.toolId,
+          inputFormat: "pdf",
+          outputFormat: "pdf",
+          fileSizeRange: getFileSizeRange(file.size),
+          fileCount: 1,
+          durationMs: performance.now() - startedAt
+        });
       } else {
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
@@ -143,11 +195,28 @@ function installUtility(card) {
         }
         await pdfDocument.destroy();
         setStatus(status, `${pageCount} page${pageCount === 1 ? "" : "s"} converted to JPG. Download each page below.`, "success");
+        trackEvent("conversion_success", {
+          toolId: document.body.dataset.toolId,
+          inputFormat: "pdf",
+          outputFormat: "jpg",
+          fileSizeRange: getFileSizeRange(file.size),
+          fileCount: pageCount,
+          durationMs: performance.now() - startedAt
+        });
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : "PDF processing failed. Check the file and try again.";
       setStatus(status, message.includes("Could not read") ? message : `Could not process "${file.name}". ${message}`, "error");
       clearResults(results);
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: "pdf",
+        outputFormat: mode === "pdf-to-jpg" ? "jpg" : "pdf",
+        fileSizeRange: getFileSizeRange(file.size),
+        failureCategory: getFailureCategory(error),
+        fileCount: 1,
+        durationMs: performance.now() - startedAt
+      });
     } finally {
       if (pdfDocument) {
         await pdfDocument.destroy().catch((error) => console.warn("Could not release PDF rendering resources.", error));

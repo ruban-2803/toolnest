@@ -1,6 +1,7 @@
 ---
 import Icon from "./Icon.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import ToolFeedback from "./ToolFeedback.astro";
 
 interface FAQ {
   question: string;
@@ -49,6 +50,7 @@ const isRasterizer = mode === "pdf-to-jpg";
       <div class="pdf-jpg-results" data-results aria-label="Converted JPG pages"></div>
       <p class="converter-privacy">Your PDF is processed locally in your browser and is never uploaded.</p>
     </section>
+    <ToolFeedback />
     <article class="converter-details">
       <h2>About this tool</h2>
       <p>{details}</p>

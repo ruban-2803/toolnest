@@ -12,10 +12,10 @@ const categories = [
     description: "Create, combine, organize, compress and convert PDF documents on your device.",
     icon: "file-stack",
     tools: [
-      { href: "/image-to-pdf/", format: "IMAGES TO PDF", name: "Images to PDF", description: "Arrange JPG, PNG and WEBP images into a PDF.", terms: "jpg jpeg png webp pictures photos create" },
-      { href: "/merge-pdf/", format: "PDF AND PDF", name: "Merge PDF", description: "Combine PDF files in the order you choose.", terms: "join combine append" },
-      { href: "/split-pdf/", format: "PDF PAGES", name: "Split PDF", description: "Extract selected pages or ranges from a PDF.", terms: "extract separate divide pages" },
-      { href: "/rotate-pdf/", format: "PDF ROTATION", name: "Rotate PDF", description: "Rotate PDF pages by 90°, 180° or 270°.", terms: "turn orientation clockwise" },
+      { href: "/tools/image-to-pdf/", format: "IMAGES TO PDF", name: "Images to PDF", description: "Arrange JPG, PNG and WEBP images into a PDF.", terms: "jpg jpeg png webp pictures photos create" },
+      { href: "/tools/merge-pdf/", format: "PDF AND PDF", name: "Merge PDF", description: "Combine PDF files in the order you choose.", terms: "join combine append" },
+      { href: "/tools/split-pdf/", format: "PDF PAGES", name: "Split PDF", description: "Extract selected pages or ranges from a PDF.", terms: "extract separate divide pages" },
+      { href: "/tools/rotate-pdf/", format: "PDF ROTATION", name: "Rotate PDF", description: "Rotate PDF pages by 90°, 180° or 270°.", terms: "turn orientation clockwise" },
       { href: "/tools/compress-pdf/", format: "PDF OPTIMIZATION", name: "Compress PDF", description: "Optimize a PDF for a smaller, easier-to-share file.", terms: "reduce size optimize shrink" },
       { href: "/tools/pdf-to-jpg/", format: "PDF TO JPG", name: "PDF to JPG", description: "Render PDF pages as downloadable JPG images.", terms: "jpeg convert export pages" }
     ]
@@ -45,10 +45,10 @@ const categories = [
     tools: [
       { href: "/tools/csv-to-json/", format: "CSV TO JSON", name: "CSV to JSON", description: "Turn CSV rows into JSON objects.", terms: "spreadsheet table data" },
       { href: "/tools/json-to-csv/", format: "JSON TO CSV", name: "JSON to CSV", description: "Convert JSON objects into an escaped CSV table.", terms: "spreadsheet table data" },
-      { href: "/json-to-yaml/", format: "JSON TO YAML", name: "JSON to YAML", description: "Validate JSON and turn it into readable YAML.", terms: "data config configuration" },
-      { href: "/yaml-to-json/", format: "YAML TO JSON", name: "YAML to JSON", description: "Parse YAML and format it as JSON.", terms: "data config configuration" },
-      { href: "/json-to-xml/", format: "JSON TO XML", name: "JSON to XML", description: "Convert JSON to XML and preserve value types.", terms: "data markup" },
-      { href: "/xml-to-json/", format: "XML TO JSON", name: "XML to JSON", description: "Convert XML attributes, text and elements to JSON.", terms: "data markup" }
+      { href: "/tools/json-to-yaml/", format: "JSON TO YAML", name: "JSON to YAML", description: "Validate JSON and turn it into readable YAML.", terms: "data config configuration" },
+      { href: "/tools/yaml-to-json/", format: "YAML TO JSON", name: "YAML to JSON", description: "Parse YAML and format it as JSON.", terms: "data config configuration" },
+      { href: "/tools/json-to-xml/", format: "JSON TO XML", name: "JSON to XML", description: "Convert JSON to XML and preserve value types.", terms: "data markup" },
+      { href: "/tools/xml-to-json/", format: "XML TO JSON", name: "XML to JSON", description: "Convert XML attributes, text and elements to JSON.", terms: "data markup" }
     ]
   },
   {
@@ -80,6 +80,7 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
           <label class="sr-only" for="tool-search-input">Search all tools</label>
           <Icon name="search" size={23} />
           <input id="tool-search-input" type="search" placeholder="Search PDF, image, data or text tools" autocomplete="off" />
+          <button class="search-clear" id="tool-search-clear" type="button" aria-label="Clear tool search" hidden>Clear</button>
           <button type="submit">Find a tool</button>
         </form>
         <p class="search-results-status" id="tool-search-status" role="status" aria-live="polite">Browse {toolCount} tools or search by task.</p>
@@ -107,6 +108,18 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
       <div><Icon name="sparkles" size={17} /> No installation required</div>
     </section>
 
+    <section class="recent-tools" data-recent-tools hidden aria-labelledby="recent-tools-heading">
+      <div class="recent-tools-heading">
+        <div>
+          <div class="eyebrow">YOUR TOOL HISTORY</div>
+          <h2 id="recent-tools-heading">Recently used</h2>
+          <p data-recent-status role="status" aria-live="polite">Recent tools are stored in this browser only.</p>
+        </div>
+        <button class="text-button" type="button" data-clear-recent>Clear history</button>
+      </div>
+      <div class="converter-grid recent-tools-grid" data-recent-list></div>
+    </section>
+
     <p class="search-empty" id="tool-search-empty" role="status" hidden>No tools match that search. Try another term such as “PDF”, “resize” or “JSON”.</p>
     <p class="sr-only" id="tools"></p>
     {categories.map((category) => <section class="converters-section" id={category.id} aria-labelledby={`${category.id}-heading`} data-tool-category>
@@ -117,7 +130,7 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
         <span class="category-icon"><Icon name={category.icon} size={24} /></span>
       </div>
       <div class="converter-grid">
-        {category.tools.map((tool) => <a class="converter-tile" data-searchable-tool data-search-terms={tool.terms} href={tool.href}>
+        {category.tools.map((tool) => <a class="converter-tile" data-searchable-tool data-search-terms={tool.terms} data-tool-id={tool.href.split("/").filter(Boolean).at(-1)} href={tool.href}>
           <span class="converter-format">{tool.format}</span>
           <strong>{tool.name}</strong>
           <span>{tool.description}</span>
@@ -139,6 +152,7 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
   <script>
     const searchInput = document.querySelector("#tool-search-input");
     const searchForm = document.querySelector(".tool-search");
+    const searchClear = document.querySelector("#tool-search-clear");
     const searchableTools = [...document.querySelectorAll("[data-searchable-tool]")];
     const toolCategories = [...document.querySelectorAll("[data-tool-category]")];
     const searchEmpty = document.querySelector("#tool-search-empty");
@@ -146,6 +160,7 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
 
     function filterTools() {
       const query = searchInput.value.trim().toLocaleLowerCase();
+      searchClear.hidden = !query;
       let visibleCount = 0;
       for (const tool of searchableTools) {
         const searchText = `${tool.textContent} ${tool.dataset.searchTerms ?? ""}`.toLocaleLowerCase();
@@ -157,12 +172,20 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
         category.hidden = Boolean(query) && !category.querySelector("[data-searchable-tool]:not([hidden])");
       }
       searchEmpty.hidden = !query || visibleCount > 0;
+      const recentSection = document.querySelector("[data-recent-tools]");
+      if (recentSection && query) recentSection.hidden = true;
+      else if (recentSection) recentSection.hidden = recentSection.dataset.hasHistory !== "true";
       searchStatus.textContent = query
         ? `${visibleCount} ${visibleCount === 1 ? "tool" : "tools"} found.`
         : `Browse ${searchableTools.length} tools or search by task.`;
     }
 
     searchInput.addEventListener("input", filterTools);
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      filterTools();
+      searchInput.focus();
+    });
     searchForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const firstMatch = document.querySelector("[data-searchable-tool]:not([hidden])");

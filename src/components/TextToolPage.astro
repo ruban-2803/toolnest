@@ -1,6 +1,7 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import TextTool from "./TextTool.astro";
+import ToolFeedback from "./ToolFeedback.astro";
 
 interface FAQ {
   question: string;
@@ -27,6 +28,7 @@ const { tool, title, pageTitle, description, instructions, faqs, related } = Ast
       <p>{description}</p>
     </header>
     <TextTool tool={tool} />
+    <ToolFeedback />
     <article class="converter-details">
       <h2>How to use this tool</h2>
       <ol>{instructions.map((instruction) => <li>{instruction}</li>)}</ol>
