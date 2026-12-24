@@ -4,6 +4,7 @@ import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { compressPdf } from "./pdf-tools.js";
 import { computeRenderScale, PDF_COMPRESSION_LEVELS, PDF_LIMITS } from "./pdf-helpers.js";
 import { getFailureCategory, getFileSizeRange, trackEvent } from "./analytics.js";
+import { createZip } from "./zip-download.js";
 
 const MB = 1024 * 1024;
 const JPG_PAGE_DPI = 144;
@@ -288,16 +289,10 @@ function installUtility(card) {
     zipButton.disabled = true;
     setStatus(status, "Preparing your ZIP file…");
     try {
-      const { zip } = await import("fflate");
-      const entries = {};
-      for (const item of pageImages) entries[item.filename] = new Uint8Array(await item.blob.arrayBuffer());
-      // JPEGs are already compressed, so store them without extra compression.
-      const archive = await new Promise((resolve, reject) => {
-        zip(entries, { level: 0 }, (error, data) => error ? reject(error) : resolve(data));
-      });
+      const archive = await createZip(pageImages);
       if (currentRun !== runId) return;
       const file = input.files?.[0];
-      setDownload(zipDownload, new Blob([archive], { type: "application/zip" }), `${file ? baseName(file) : "pdf"}-pages.zip`);
+      setDownload(zipDownload, archive, `${file ? baseName(file) : "pdf"}-pages.zip`);
       zipButton.hidden = true;
       setStatus(status, "ZIP is ready. Select Download ZIP to save all pages.", "success");
     } catch (error) {

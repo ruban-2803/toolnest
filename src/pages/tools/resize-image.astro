@@ -7,10 +7,11 @@ import ImageOptimizer from "../../components/ImageOptimizer.astro";
   pageTitle="Resize Image"
   description="Change the pixel width and height of a JPG, PNG or WEBP image. Keep the original proportions and download the resized result."
   details="Set custom pixel dimensions for an image and optionally keep its aspect ratio to avoid stretching. Processing uses your browser's image and canvas APIs; the original file is not uploaded."
-  instructions={["Choose or drop a JPG, PNG or WEBP image.", "Enter the desired width and height. Keep aspect ratio enabled to calculate the other dimension automatically.", "Select Resize image and download the output."]}
+  instructions={["Choose or drop one JPG, PNG or WEBP image, or up to 10 at once.", "Enter the desired width and height. Keep aspect ratio enabled to calculate the other dimension automatically.", "Select Resize image, then download the result. For several images, download each one or all of them as a ZIP."]}
   faqs={[
     { question: "Will resizing stretch the image?", answer: "Keep aspect ratio is enabled by default and adjusts the other dimension as you edit. Turn it off only if you intend to change the proportions." },
     { question: "Can I enlarge an image?", answer: "Yes, within the 12,000-pixel dimension and 24-megapixel output limits. Enlarging cannot add original detail." },
+    { question: "Can I resize several images at once?", answer: "Yes. Select up to 10 images. With Keep aspect ratio on, each image is scaled to fit inside the width and height you enter, so photos with different shapes are not stretched." },
     { question: "Are my images uploaded?", answer: "No. Image decoding and resizing happen locally in your browser." }
   ]}
 />

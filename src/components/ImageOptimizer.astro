@@ -33,11 +33,11 @@ const isResize = mode === "resize-image";
     </header>
     <section class="content-card converter-card image-optimizer" data-image-optimizer={mode}>
       <label class="upload-zone" data-drop-zone for={`${mode}-input`}>
-        <input id={`${mode}-input`} class="converter-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
+        <input id={`${mode}-input`} class="converter-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple />
         <span class="upload-icon"><Icon name="upload" size={22} /></span>
-        <strong>Drop an image here</strong>
+        <strong>Drop one or more images here</strong>
         <span class="upload-prompt">or <span class="upload-browse">browse files</span></span>
-        <small>JPG, PNG or WEBP · Processed locally on your device</small>
+        <small>JPG, PNG or WEBP · up to 10 images, 20 MB each · Processed locally on your device</small>
       </label>
       <img class="file-preview-image image-optimizer-preview" data-file-preview alt="Preview of the selected image" hidden />
       <p class="selected-file" data-selected-file aria-live="polite">No image selected</p>
@@ -45,6 +45,7 @@ const isResize = mode === "resize-image";
         <div><label class="field-label" for={`${mode}-width`}>Width (pixels)</label><input class="pdf-text-input" id={`${mode}-width`} data-width type="number" min="1" max="12000" inputmode="numeric" /></div>
         <div><label class="field-label" for={`${mode}-height`}>Height (pixels)</label><input class="pdf-text-input" id={`${mode}-height`} data-height type="number" min="1" max="12000" inputmode="numeric" /></div>
         <label class="image-checkbox"><input data-keep-ratio type="checkbox" checked /> Keep aspect ratio</label>
+        <p class="pdf-hint image-batch-note" data-batch-note hidden>With several images, each one is scaled to fit inside these dimensions without being stretched.</p>
       </div> : <div class="image-options">
         <div><label class="field-label" for={`${mode}-format`}>Output format</label><select class="pdf-text-input" id={`${mode}-format`} data-output-format><option value="image/webp">WEBP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></div>
         <div><label class="field-label" for={`${mode}-quality`}>Quality: <span data-quality-label>80%</span></label><input id={`${mode}-quality`} data-quality type="range" min="10" max="100" value="80" /></div>
@@ -52,8 +53,11 @@ const isResize = mode === "resize-image";
       <div class="converter-actions">
         <button class="small-primary" type="button" data-process>{isResize ? "Resize image" : "Compress image"}</button>
         <a class="small-primary download-result" data-download hidden>{isResize ? "Download resized image" : "Download compressed image"}</a>
+        <button class="format-button" type="button" data-zip-prepare hidden>Prepare ZIP file</button>
+        <a class="small-primary" data-zip-download hidden>Download ZIP</a>
         <button class="format-button" type="button" data-reset>Reset</button>
       </div>
+      <div class="batch-results" data-batch-results hidden role="list" aria-label="Processed images" aria-live="polite"></div>
       <p class="converter-status" data-status role="status" aria-live="polite">Choose an image to get started.</p>
       <p class="converter-privacy">Your image is processed locally in your browser and is never uploaded.</p>
     </section>
@@ -64,7 +68,7 @@ const isResize = mode === "resize-image";
       <h2>How to use it</h2>
       <ol>{instructions.map((instruction) => <li>{instruction}</li>)}</ol>
       <h2>Supported files</h2>
-      <p>JPG/JPEG, PNG and WEBP images up to 20 MB. For browser stability, images are limited to 24 megapixels and each output dimension to 12,000 pixels.</p>
+      <p>JPG/JPEG, PNG and WEBP images up to 20 MB each; up to 10 images and 50 MB per batch. For browser stability, images are limited to 24 megapixels and each output dimension to 12,000 pixels.</p>
       <h2>Frequently asked questions</h2>
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
       <RelatedTools />

@@ -136,3 +136,21 @@ test("Cloudflare _redirects rules send every old URL to an existing tool page wi
     assert.ok(from.startsWith("/") && !from.startsWith("/tools/"));
   }
 });
+
+test("resize keeps proportions inside the requested box and validates input", async () => {
+  const { computeResizeDimensions } = await import("../src/scripts/image-sizing.js");
+  assert.deepEqual(computeResizeDimensions(640, 480, 320, 240, true), { width: 320, height: 240 });
+  // A portrait photo in a landscape box is fitted, not stretched.
+  assert.deepEqual(computeResizeDimensions(480, 640, 320, 240, true), { width: 180, height: 240 });
+  assert.deepEqual(computeResizeDimensions(480, 640, 320, 240, false), { width: 320, height: 240 });
+  assert.throws(() => computeResizeDimensions(100, 100, 0, 10, true), /whole-number/u);
+  assert.throws(() => computeResizeDimensions(100, 100, 10000, 10000, false), /24-megapixel/u);
+});
+
+test("ZIP entry names are made unique", async () => {
+  const { uniqueFilename } = await import("../src/scripts/zip-download.js");
+  const used = new Set();
+  assert.equal(uniqueFilename("a.jpg", used), "a.jpg");
+  assert.equal(uniqueFilename("a.jpg", used), "a-2.jpg");
+  assert.equal(uniqueFilename("a.jpg", used), "a-3.jpg");
+});
