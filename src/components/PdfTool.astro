@@ -3,6 +3,9 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import Icon from "./Icon.astro";
 import ToolFeedback from "./ToolFeedback.astro";
 import RelatedTools from "./RelatedTools.astro";
+import { PDF_LIMITS } from "../scripts/pdf-helpers.js";
+
+const MB = 1024 * 1024;
 
 interface FAQ {
   question: string;
@@ -43,7 +46,7 @@ const pageTitle = isImages ? "Images to PDF" : isMerge ? "Merge PDF Files" : isS
         <span class="upload-icon"><Icon name={isImages ? "image" : "upload"} size={22} /></span>
         <strong>{isImages ? "Drop your images here" : isMerge ? "Drop your PDFs here" : "Drop your PDF here"}</strong>
         <span class="upload-prompt">or <span class="upload-browse">browse files</span></span>
-        <small>{isImages ? "JPG, PNG, or WEBP" : "PDF files"} · Processed locally on your device</small>
+        <small>{isImages ? `JPG, PNG or WEBP · up to ${PDF_LIMITS.maxImages} images, ${PDF_LIMITS.maxImageBytes / MB} MB each` : isMerge ? `PDF files · up to ${PDF_LIMITS.maxMergeFiles} files, ${PDF_LIMITS.maxMergeTotalBytes / MB} MB in total` : `PDF up to ${PDF_LIMITS.maxPdfBytes / MB} MB`} · Processed locally on your device</small>
       </label>
 
       {isImages && <div class="pdf-options">

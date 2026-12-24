@@ -3,6 +3,9 @@ import Icon from "./Icon.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import ToolFeedback from "./ToolFeedback.astro";
 import RelatedTools from "./RelatedTools.astro";
+import { PDF_LIMITS } from "../scripts/pdf-helpers.js";
+
+const MB = 1024 * 1024;
 
 interface FAQ {
   question: string;
@@ -38,12 +41,24 @@ const isRasterizer = mode === "pdf-to-jpg";
         <small>PDF · Read and processed locally on your device</small>
       </label>
       <p class="selected-file" data-selected-file aria-live="polite">No PDF selected</p>
-      {isRasterizer && <div class="pdf-options">
+      {isRasterizer ? <div class="pdf-options">
         <div><label class="field-label" for={`${mode}-quality`}>JPG quality</label><select class="pdf-text-input" id={`${mode}-quality`} data-quality><option value="0.85">High</option><option value="0.7">Balanced</option><option value="0.55">Smaller files</option></select></div>
+      </div> : <div class="pdf-options pdf-single-option">
+        <div>
+          <label class="field-label" for={`${mode}-level`}>Compression level</label>
+          <select class="pdf-text-input" id={`${mode}-level`} data-compression-level aria-describedby={`${mode}-level-note`}>
+            <option value="lossless">Lossless – text stays selectable</option>
+            <option value="balanced">Strong – pages become images</option>
+            <option value="maximum">Maximum – smallest file</option>
+          </select>
+          <p class="pdf-hint pdf-level-note" id={`${mode}-level-note`} data-level-note hidden>Strong (150 DPI) and Maximum (100 DPI) turn every page into a picture. Text can no longer be selected, searched or copied, and links and form fields are removed. Best for scanned documents and photo-heavy PDFs.</p>
+        </div>
       </div>}
       <div class="converter-actions">
         <button class="small-primary" type="button" data-process>{isRasterizer ? "Convert pages to JPG" : "Compress PDF"}</button>
-        <a class="small-primary download-result" data-download hidden>Download compressed PDF</a>
+        {!isRasterizer && <a class="small-primary download-result" data-download hidden>Download compressed PDF</a>}
+        {isRasterizer && <button class="format-button" type="button" data-zip-prepare hidden>Prepare ZIP of all pages</button>}
+        {isRasterizer && <a class="small-primary" data-zip-download hidden>Download ZIP</a>}
         <button class="format-button" type="button" data-reset>Reset</button>
       </div>
       <p class="converter-status" data-status role="status" aria-live="polite">Choose a PDF to get started.</p>
@@ -57,7 +72,7 @@ const isRasterizer = mode === "pdf-to-jpg";
       <h2>How to use it</h2>
       <ol>{instructions.map((instruction) => <li>{instruction}</li>)}</ol>
       <h2>Supported files and limits</h2>
-      <p>Unencrypted PDF files up to 50 MB. PDF-to-JPG conversion supports up to 20 pages per run to keep browser memory use manageable. Image quality and page complexity affect processing time and output size.</p>
+      <p>{isRasterizer ? `Unencrypted PDF files up to ${PDF_LIMITS.maxPdfBytes / MB} MB with up to ${PDF_LIMITS.maxRasterPages} pages per run. Pages are rendered at about ${144} DPI.` : `Unencrypted PDF files up to ${PDF_LIMITS.maxPdfBytes / MB} MB. Strong and Maximum compression support up to ${PDF_LIMITS.maxStrongCompressPages} pages per run.`} Page count, image content and your device’s memory affect processing time.</p>
       <h2>Frequently asked questions</h2>
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
       <RelatedTools />

@@ -63,6 +63,7 @@ export function getFileSizeRange(bytes) {
 
 export function getFailureCategory(error) {
   const message = error instanceof Error ? error.message.toLocaleLowerCase() : "";
+  if (/password/u.test(message) || (error instanceof Error && error.name === "PasswordException")) return "password_protected";
   if (/too large|exceed|limit|maximum|pixels|megapixel|dimensions/u.test(message)) return "size_limit";
   if (/format|type|choose a|valid .*file/u.test(message)) return "unsupported_format";
   if (/json|yaml|xml|csv|parse|syntax/u.test(message)) return "parse_failed";

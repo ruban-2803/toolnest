@@ -6,10 +6,10 @@ import PdfUtility from "../../components/PdfUtility.astro";
   title="PDF to JPG Converter Online - Convert PDF Pages to Images"
   pageTitle="PDF to JPG Converter"
   description="Convert PDF pages into downloadable JPG images in your browser. Choose image quality; files are processed on your device."
-  details="Render each page of a PDF as a separate JPG image. Page images are displayed as previews with individual download buttons. Rendering is performed locally with PDF.js; PDFs over 20 pages are not processed in one run to keep memory use manageable."
-  instructions={["Choose a PDF file up to 50 MB with no more than 20 pages.", "Select JPG quality and convert the pages.", "Preview each rendered page and download the JPGs you need."]}
+  details="Render each page of a PDF as a separate JPG image. Page images are displayed as previews with individual download buttons. Download pages one at a time or all together as a ZIP file. Rendering is performed locally with PDF.js; up to 50 pages are converted per run to keep memory use manageable."
+  instructions={["Choose a PDF file with up to 50 pages.", "Select JPG quality and convert the pages.", "Preview each rendered page, then download the JPGs you need or prepare a ZIP of all pages."]}
   faqs={[
-    { question: "Does this create one image or an image for every page?", answer: "It creates one JPG for each page and presents each file with its own preview and download control." },
+    { question: "Does this create one image or an image for every page?", answer: "It creates one JPG for each page. Each page has its own preview and download button, and you can download every page together as a ZIP file." },
     { question: "Can I choose JPG quality?", answer: "Yes. High, balanced, and smaller-file quality options are available. Lower quality may reduce image detail." },
     { question: "Is the PDF sent to a server?", answer: "No. PDF rendering and JPG creation happen locally in your browser." }
   ]}

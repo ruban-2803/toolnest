@@ -3,14 +3,15 @@ import PdfUtility from "../../components/PdfUtility.astro";
 ---
 <PdfUtility
   mode="compress-pdf"
-  title="Compress PDF Online - Optimize a PDF File"
+  title="Compress PDF Online - Reduce PDF File Size"
   pageTitle="Compress PDF"
-  description="Optimize a PDF locally in your browser and download the rewritten file. No upload is required; the result size is compared with the original."
-  details="This tool rewrites a readable PDF using compact object streams and the pdf-lib serializer. It does not rasterize pages or lower embedded image quality. Already optimized documents may not become smaller, and a rewritten file can occasionally be larger."
-  instructions={["Choose an unencrypted PDF up to 50 MB.", "Select Compress PDF and wait while it is rewritten in your browser.", "Compare the displayed input and output sizes, then download the optimized PDF."]}
+  description="Reduce PDF file size in your browser without uploading it. Choose lossless optimization that keeps text selectable, or strong compression for scans and image-heavy PDFs."
+  details="Choose how much to compress. Lossless rewrites the PDF's internal structure more compactly: text, links and image quality stay exactly the same, so savings are usually modest. Strong and Maximum render every page as a JPEG image and rebuild the PDF from those images. That often shrinks scanned documents and photo-heavy files dramatically, but the text in the new file is part of the picture: it can no longer be selected, searched or copied. The tool always shows the before and after size, so you can keep your original if the result is not smaller."
+  instructions={["Choose an unencrypted PDF.", "Pick a compression level: Lossless for text documents, Strong for scans and photo-heavy PDFs, or Maximum for the smallest possible file.", "Select Compress PDF and wait while each page is processed in your browser.", "Compare the original and new sizes, then download the compressed PDF."]}
   faqs={[
-    { question: "Will the result always be smaller?", answer: "No. This safe, lossless rewrite can reduce structural overhead, but it does not recompress images or remove content. Already compact PDFs may stay the same size or grow slightly." },
-    { question: "Does compression reduce image quality?", answer: "No. This tool does not downsample or re-encode embedded images." },
-    { question: "Are files uploaded?", answer: "No. The selected PDF is read and rewritten locally in your browser." }
+    { question: "Which compression level should I choose?", answer: "Use Lossless for documents where text must stay selectable, such as contracts or reports. Use Strong for scanned pages or PDFs full of photos. Maximum gives the smallest file at lower image sharpness, useful when an upload form has a strict size limit." },
+    { question: "Why did my PDF not get smaller?", answer: "Lossless cannot recompress images, so already efficient PDFs may stay the same size. Strong compression can also produce a larger file for simple text-only PDFs, because a picture of a page can take more space than the text itself. The tool tells you when this happens so you can keep your original." },
+    { question: "Will Strong compression keep my text searchable?", answer: "No. Strong and Maximum turn each page into an image, so text cannot be selected, searched or copied, and links and form fields are removed. Keep your original PDF if you need those features." },
+    { question: "Are files uploaded?", answer: "No. The PDF is read, rendered and rebuilt locally in your browser. It is never sent to our servers." }
   ]}
 />

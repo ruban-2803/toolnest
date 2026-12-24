@@ -119,3 +119,8 @@ test("the shared layout keeps Search Console verification and Cloudflare Web Ana
   assert.match(layout, /static\.cloudflareinsights\.com\/beacon\.min\.js/u);
   assert.match(layout, /token: CLOUDFLARE_BEACON_TOKEN/u);
 });
+
+test("password errors are categorised before generic read errors", () => {
+  assert.equal(getFailureCategory(new Error('"a.pdf" is password-protected. Remove the password in your PDF reader, then try again.')), "password_protected");
+  assert.equal(getFailureCategory(new Error('Could not read "a.pdf". Make sure it is a valid, unencrypted PDF file.')), "decode_failed");
+});

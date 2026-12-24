@@ -1,4 +1,5 @@
 import { getFailureCategory, getFileSizeRange, trackEvent } from "./analytics.js";
+import { checkPdfSelection, getJpegOrientation, webpHasAlpha } from "./pdf-helpers.js";
 
 export function parsePageRanges(source, pageCount) {
   if (!Number.isInteger(pageCount) || pageCount < 1) {
@@ -44,7 +45,10 @@ function revokeDownload(link) {
 function loadPdf(file, PDFDocument) {
   return file.arrayBuffer()
     .then((bytes) => PDFDocument.load(bytes))
-    .catch(() => {
+    .catch((error) => {
+      if (/encrypt/iu.test(String(error?.message ?? ""))) {
+        throw new Error(`"${file.name}" is password-protected. Remove the password in your PDF reader, then try again.`);
+      }
       throw new Error(`Could not read "${file.name}". Make sure it is a valid, unencrypted PDF file.`);
     });
 }
@@ -117,38 +121,81 @@ function renderFileList(root, entries, { images, canReorder, onChange }) {
   }
 }
 
-async function imageAsPng(file, pdfDocument) {
-  if (!/\.(?:jpe?g|png|webp)$/iu.test(file.name) &&
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    throw new Error(`"${file.name}" is not a supported JPG, PNG or WEBP image.`);
-  }
+function isJpeg(file) {
+  return file.type === "image/jpeg" || (!file.type && /\.jpe?g$/iu.test(file.name));
+}
 
+function isPng(file) {
+  return file.type === "image/png" || (!file.type && /\.png$/iu.test(file.name));
+}
+
+function isWebp(file) {
+  return file.type === "image/webp" || (!file.type && /\.webp$/iu.test(file.name));
+}
+
+/** Decodes an image with the browser and re-encodes it (applies EXIF rotation). */
+async function redrawImage(file, type) {
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
+    if (bitmap.width * bitmap.height > 40_000_000) {
+      throw new Error(`"${file.name}" has too many pixels to add safely in the browser.`);
+    }
     const canvas = globalThis.document.createElement("canvas");
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Your browser could not create an image canvas.");
+    if (type === "image/jpeg") {
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
     context.drawImage(bitmap, 0, 0);
     const blob = await new Promise((resolve, reject) => {
-      canvas.toBlob((result) => result ? resolve(result) : reject(new Error(`Could not decode "${file.name}" as an image.`)), "image/png");
+      canvas.toBlob((result) => result ? resolve(result) : reject(new Error(`Could not decode "${file.name}" as an image.`)), type, 0.92);
     });
-    return { image: await pdfDocument.embedPng(await blob.arrayBuffer()), width: bitmap.width, height: bitmap.height };
+    canvas.width = 1;
+    canvas.height = 1;
+    return new Uint8Array(await blob.arrayBuffer());
   } finally {
     bitmap?.close();
   }
 }
 
-async function createImagesPdf(entries, card, PDFDocument) {
+/**
+ * Adds one image to the PDF with as little re-encoding as possible:
+ * - upright JPGs are embedded byte-for-byte (no quality loss, small files);
+ * - PNGs are embedded directly (lossless, keeps transparency);
+ * - rotated phone photos, WEBP and anything pdf-lib cannot read are redrawn
+ *   by the browser first (JPEG for opaque images, PNG when transparency matters).
+ */
+async function embedImage(file, pdfDocument) {
+  if (!isJpeg(file) && !isPng(file) && !isWebp(file)) {
+    throw new Error(`"${file.name}" is not a supported JPG, PNG or WEBP image.`);
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  try {
+    if (isJpeg(file) && getJpegOrientation(bytes) === 1) return await pdfDocument.embedJpg(bytes);
+    if (isPng(file)) return await pdfDocument.embedPng(bytes);
+  } catch (error) {
+    console.warn(`Embedding "${file.name}" directly failed; redrawing it instead.`, error);
+  }
+  const keepTransparency = isPng(file) || (isWebp(file) && webpHasAlpha(bytes));
+  return keepTransparency
+    ? pdfDocument.embedPng(await redrawImage(file, "image/png"))
+    : pdfDocument.embedJpg(await redrawImage(file, "image/jpeg"));
+}
+
+async function createImagesPdf(entries, card, PDFDocument, onProgress) {
   const document = await PDFDocument.create();
   const useA4 = card.querySelector("[data-page-size]").value === "a4";
   const orientation = card.querySelector("[data-orientation]").value;
   const a4Portrait = [595.28, 841.89];
 
-  for (const entry of entries) {
-    const { image, width, height } = await imageAsPng(entry.file, document);
+  for (const [index, entry] of entries.entries()) {
+    onProgress?.(index + 1, entries.length);
+    const image = await embedImage(entry.file, document);
+    const { width, height } = image;
     let pageWidth;
     let pageHeight;
     if (useA4) {
@@ -274,6 +321,11 @@ function installPdfTool(card) {
       setStatus(status, "Select at least two PDF files to merge.", "error");
       return;
     }
+    const limitError = checkPdfSelection(tool, selectedFiles);
+    if (limitError) {
+      setStatus(status, limitError, "error");
+      return;
+    }
     setStatus(status, "Selection ready. Files will be processed locally.");
     if (tool === "split-pdf" || tool === "rotate-pdf") {
       pageCount.textContent = "Reading PDF page count…";
@@ -321,6 +373,18 @@ function installPdfTool(card) {
       });
       return;
     }
+    const limitError = checkPdfSelection(tool, entries.map((entry) => entry.file));
+    if (limitError) {
+      setStatus(status, limitError, "error");
+      trackEvent("conversion_failed", {
+        toolId: document.body.dataset.toolId,
+        inputFormat: tool === "images-to-pdf" ? undefined : "pdf",
+        outputFormat: "pdf",
+        failureCategory: "size_limit",
+        fileCount: entries.length
+      });
+      return;
+    }
     busy = true;
     const selectedEntries = [...entries];
     const startedAt = performance.now();
@@ -343,7 +407,9 @@ function installPdfTool(card) {
       let bytes;
       let filename;
       if (tool === "images-to-pdf") {
-        bytes = await createImagesPdf(selectedEntries, card, PDFDocument);
+        bytes = await createImagesPdf(selectedEntries, card, PDFDocument, (current, total) => {
+          setStatus(status, `Adding image ${current} of ${total}…`);
+        });
         filename = "images.pdf";
       } else if (tool === "merge-pdf") {
         bytes = await mergePdfs(selectedEntries, PDFDocument);
