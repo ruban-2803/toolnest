@@ -4,7 +4,7 @@ import "../styles/global.css";
 import "../styles/rebrand.css";
 import Icon from "../components/Icon.astro";
 import { getPopularTools, toolHref } from "../config/tools.js";
-import { CLOUDFLARE_BEACON_TOKEN, GOOGLE_SITE_VERIFICATION, SITE_LOGO, SITE_ORIGIN, SITE_MARK, SITE_NAME, SITE_SOCIAL_IMAGE, SITE_TAGLINE } from "../config/site.js";
+import { CLOUDFLARE_BEACON_TOKEN, GOOGLE_SITE_VERIFICATION, SITE_LOGO, SITE_ORIGIN, SITE_MARK, SITE_NAME, SITE_SOCIAL_IMAGE, SITE_TAGLINE, UMAMI_WEBSITE_ID } from "../config/site.js";
 
 interface Props {
   title: string;
@@ -26,9 +26,9 @@ const toolId = applicationName ? requestedPath.split("/").filter(Boolean).at(-1)
 // The Cloudflare beacon is only added to production builds so local development
 // (npm run dev) never sends test visits to the production analytics dashboard.
 const loadCloudflareBeacon = import.meta.env.PROD;
-// Optional event analytics (conversion success/failure etc.). Off unless configured:
-// set PUBLIC_UMAMI_WEBSITE_ID (and optionally PUBLIC_UMAMI_SCRIPT_URL) at build time.
-const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID ?? "";
+// Event analytics (conversion success/failure etc.) via Umami. The website ID lives in
+// src/config/site.js; PUBLIC_UMAMI_WEBSITE_ID / PUBLIC_UMAMI_SCRIPT_URL override it at build time.
+const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID || UMAMI_WEBSITE_ID;
 const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL || "https://cloud.umami.is/script.js";
 const analyticsProvider = import.meta.env.PUBLIC_ANALYTICS_PROVIDER || (umamiWebsiteId ? "umami" : "none");
 if (!["none", "umami", "custom"].includes(analyticsProvider)) {

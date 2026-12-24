@@ -1,9 +1,11 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { SITE_NAME } from "../config/site.js";
+import { SITE_NAME, UMAMI_WEBSITE_ID } from "../config/site.js";
 
 const feedbackEnabled = Boolean(import.meta.env.PUBLIC_FEEDBACK_ENDPOINT);
-const eventAnalyticsEnabled = Boolean(import.meta.env.PUBLIC_UMAMI_WEBSITE_ID);
+// Mirrors the provider choice in SiteLayout.astro.
+const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID || UMAMI_WEBSITE_ID;
+const eventAnalyticsEnabled = (import.meta.env.PUBLIC_ANALYTICS_PROVIDER || (umamiWebsiteId ? "umami" : "none")) === "umami";
 const title = `Privacy Policy — ${SITE_NAME}`;
 const description = `Read how ${SITE_NAME} handles information, browser-based tool inputs, cookies, third-party services, and future changes.`;
 ---

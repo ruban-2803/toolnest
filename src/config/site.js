@@ -27,3 +27,10 @@ export const GOOGLE_SITE_VERIFICATION = "XsSU65fVzmV8Jk7wr0tUxSa3zn18GXfZ5krbzOX
 
 /** Cloudflare Web Analytics beacon token (do not remove). */
 export const CLOUDFLARE_BEACON_TOKEN = "12c98cde187442e6957f023b26f22bc6";
+
+/**
+ * Umami Cloud website ID for tool events (conversion success/failure etc.).
+ * Not a secret: it is visible in every page's HTML. Set to "" to turn event analytics off;
+ * PUBLIC_UMAMI_WEBSITE_ID at build time overrides it.
+ */
+export const UMAMI_WEBSITE_ID = "f3e14154-292b-44c3-9f86-bb1294f940a5";
