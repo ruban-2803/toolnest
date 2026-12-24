@@ -88,8 +88,8 @@ const otherDirection = format === "json-to-yaml" ? { href: "/tools/yaml-to-json/
       <p>{supported}</p>
       <h2>Conversion example</h2>
       <div class="data-example-grid">
-        <div><h3>{inputLabel}</h3><pre><code>{sampleInput}</code></pre></div>
-        <div><h3>{outputLabel}</h3><pre><code>{sampleOutput}</code></pre></div>
+        <div><h3>{inputLabel}</h3><pre tabindex="0" aria-label={`Example ${inputLabel}`}><code>{sampleInput}</code></pre></div>
+        <div><h3>{outputLabel}</h3><pre tabindex="0" aria-label={`Example ${outputLabel}`}><code>{sampleOutput}</code></pre></div>
       </div>
       <h2>Frequently asked questions</h2>
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}

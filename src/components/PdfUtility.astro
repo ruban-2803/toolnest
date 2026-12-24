@@ -64,7 +64,7 @@ const isRasterizer = mode === "pdf-to-jpg";
         <button class="format-button" type="button" data-reset>Reset</button>
       </div>
       <p class="converter-status" data-status role="status" aria-live="polite">Choose a PDF to get started.</p>
-      <div class="pdf-jpg-results" data-results aria-label="Converted JPG pages"></div>
+      <div class="pdf-jpg-results" data-results role="region" aria-label="Converted JPG pages"></div>
       <p class="converter-privacy">Your PDF is processed locally in your browser and is never uploaded.</p>
     </section>
     <ToolFeedback />

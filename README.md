@@ -35,6 +35,10 @@ The static site is generated in `dist/`.
 
 The production site is hosted on the existing Cloudflare Workers project. The Astro build outputs static files to `dist/`; preserve the existing Cloudflare project and deployment settings when publishing. No deployment is performed by `npm run build`.
 
+## Fonts
+
+Manrope and DM Sans are self-hosted from `public/fonts/` (variable WOFF2 files from Fontsource, SIL Open Font License; licences alongside). `src/styles/fonts.css` declares them. No request goes to Google Fonts.
+
 ## Branding and site settings
 Brand name, logo, production URL, social image, contact email, the Google Search Console token and the Cloudflare Web Analytics token all live in `src/config/site.js`.
 

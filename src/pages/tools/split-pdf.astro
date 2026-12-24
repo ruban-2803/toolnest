@@ -8,7 +8,7 @@ import PdfTool from "../../components/PdfTool.astro";
   eyebrow="PDF TOOL"
   details="Create a smaller PDF containing only the pages you need. Enter individual page numbers, ranges, or a comma-separated combination. Page order follows the ranges you enter, and invalid or out-of-range pages are rejected before extraction."
   instructions={["Select a PDF file and wait for its page count to appear.", "Enter pages as a range (1-3), a list (1,3,5), or a combination (1-3,5).", "Select Extract pages. Page numbers must be within the PDF's page count.", "Download the extracted PDF."]}
-  supported="PDF files. Encrypted, corrupted or invalid PDFs cannot be processed."
+  supported="PDF files up to 100 MB. Password-protected, corrupted or invalid PDFs cannot be processed."
   faqs={[
     { question: "Which page range formats are supported?", answer: "Enter page numbers separated by commas, ranges with a hyphen, or combine both formats. Examples: 1-3, 1,3,5, or 2-6." },
     { question: "Do page numbers start at zero?", answer: "No. Enter page numbers as printed in the document, starting at page 1." },
