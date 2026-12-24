@@ -1,27 +1,28 @@
 ---
 import Icon from "../components/Icon.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import { CONTACT_EMAIL, SITE_NAME } from "../config/site.js";
 
-const title = "Contact Zeftora";
-const description = "Get in touch with Zeftora about feedback, suggestions, bug reports, or collaboration.";
-const CONTACT_EMAIL = ""; // Replace with a real, monitored contact email address when available.
+const title = `Contact ${SITE_NAME}`;
+const description = `Get in touch with ${SITE_NAME} about feedback, suggestions, bug reports, or collaboration.`;
 ---
 <SiteLayout title={title} description={description}>
   <main class="content-page contact-page">
     <header class="page-hero">
       <div class="eyebrow">GET IN TOUCH</div>
       <h1>We’d love to <span>hear from you.</span></h1>
-      <p>Have feedback, a suggestion, a bug report, or a collaboration enquiry? We welcome your thoughts as Zeftora grows.</p>
+      <p>Have feedback, a suggestion, a bug report, or a collaboration enquiry? We welcome your thoughts as {SITE_NAME} grows.</p>
     </header>
 
     <section class="content-card contact-card" aria-labelledby="contact-heading">
       <div class="contact-icon" aria-hidden="true"><Icon name="mail" size={24} /></div>
       <div>
-        <div class="eyebrow">CONTACT ZEFTORA</div>
+        <div class="eyebrow">CONTACT {SITE_NAME.toUpperCase()}</div>
         <h2 id="contact-heading">Say hello</h2>
-        <p>We have not configured a public contact email yet. Contact details will be added here when a monitored address is available.</p>
-        {!CONTACT_EMAIL && <p class="contact-note">Site owner: set <code>CONTACT_EMAIL</code> in <code>src/pages/contact.astro</code> to enable a direct email link.</p>}
-        {CONTACT_EMAIL && <a class="primary-button contact-email" href={`mailto:${CONTACT_EMAIL}`}>Email Zeftora <Icon name="arrow-right" size={16} /></a>}
+        {CONTACT_EMAIL ? <>
+          <p>Email us and we will reply as soon as we can. Please do not send files or sensitive personal information.</p>
+          <a class="primary-button contact-email" href={`mailto:${CONTACT_EMAIL}`}>Email {SITE_NAME} <Icon name="arrow-right" size={16} /></a>
+        </> : <p>A dedicated contact address is being set up and will be published on this page soon. Thank you for your patience.</p>}
       </div>
     </section>
   </main>

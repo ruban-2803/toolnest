@@ -2,21 +2,26 @@
 import "../styles/global.css";
 import "../styles/rebrand.css";
 import Icon from "../components/Icon.astro";
-import { SITE_LOGO, SITE_NAME, SITE_SOCIAL_IMAGE } from "../config/site.js";
+import { CLOUDFLARE_BEACON_TOKEN, GOOGLE_SITE_VERIFICATION, SITE_LOGO, SITE_MARK, SITE_NAME, SITE_SOCIAL_IMAGE, SITE_TAGLINE } from "../config/site.js";
 
 interface Props {
   title: string;
   description: string;
   pageName?: string;
   applicationName?: string;
+  /** Set for pages that must not appear in search results (for example the 404 page). */
+  noindex?: boolean;
 }
 
-const { title, description, pageName, applicationName } = Astro.props;
+const { title, description, pageName, applicationName, noindex = false } = Astro.props;
 const requestedPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const canonicalPath = requestedPath === "/" ? "/" : `${requestedPath}/`;
 const canonicalUrl = new URL(canonicalPath, Astro.site).href;
 const socialImage = new URL(SITE_SOCIAL_IMAGE, Astro.site).href;
 const toolId = applicationName ? requestedPath.split("/").filter(Boolean).at(-1) : undefined;
+// The Cloudflare beacon is only added to production builds so local development
+// (npm run dev) never sends test visits to the production analytics dashboard.
+const loadCloudflareBeacon = import.meta.env.PROD;
 const analyticsProvider = import.meta.env.PUBLIC_ANALYTICS_PROVIDER ?? "none";
 if (!["none", "umami", "custom"].includes(analyticsProvider)) {
   throw new Error("PUBLIC_ANALYTICS_PROVIDER must be none, umami, or custom.");
@@ -30,7 +35,7 @@ const websiteSchema = {
   image: socialImage,
   inLanguage: "en"
 };
-const pageSchemas = canonicalPath === "/" ? [] : [{
+const pageSchemas = canonicalPath === "/" || noindex ? [] : [{
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
@@ -54,7 +59,7 @@ if (applicationName) {
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="google-site-verification" content="XsSU65fVzmV8Jk7wr0tUxSa3zn18GXfZ5krbzOXUN_k" />
+    <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f6f7fc" />
     <meta name="zeftora-analytics" data-provider={analyticsProvider} />
@@ -69,8 +74,8 @@ if (applicationName) {
       }
     </script>
     <meta name="description" content={description} />
-    <meta name="robots" content="index,follow" />
-    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content={noindex ? "noindex,follow" : "index,follow"} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={title} />
@@ -93,15 +98,17 @@ if (applicationName) {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <!-- Cloudflare Web Analytics -->
-    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "12c98cde187442e6957f023b26f22bc6"}'></script>
-    <!-- End Cloudflare Web Analytics -->
+    {loadCloudflareBeacon && <>
+      <!-- Cloudflare Web Analytics -->
+      <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CLOUDFLARE_BEACON_TOKEN })} is:inline></script>
+      <!-- End Cloudflare Web Analytics -->
+    </>}
   </head>
   <body data-tool-id={toolId}>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="/" aria-label={`${SITE_NAME} home`}>
-          <span class="brand-mark" aria-hidden="true">Z</span>
+          <span class="brand-mark" aria-hidden="true">{SITE_MARK}</span>
           <span>{SITE_NAME}</span>
         </a>
         <button class="mobile-menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Open navigation">
@@ -128,8 +135,8 @@ if (applicationName) {
 
     <footer class="site-footer">
       <div class="footer-brand-row">
-        <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true">Z</span><span>{SITE_NAME}</span></a>
-        <p>One simple toolkit for everyday digital tasks.</p>
+        <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true">{SITE_MARK}</span><span>{SITE_NAME}</span></a>
+        <p>{SITE_TAGLINE}</p>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="/">Home</a>

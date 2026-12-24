@@ -130,7 +130,7 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
         <span class="category-icon"><Icon name={category.icon} size={24} /></span>
       </div>
       <div class="converter-grid">
-        {category.tools.map((tool) => <a class="converter-tile" data-searchable-tool data-search-terms={tool.terms} data-tool-id={tool.href.split("/").filter(Boolean).at(-1)} href={tool.href}>
+        {category.tools.map((tool) => <a class="converter-tile" data-searchable-tool data-search-text={`${tool.format} ${tool.name} ${tool.description} ${tool.terms} ${category.label}`} data-tool-id={tool.href.split("/").filter(Boolean).at(-1)} href={tool.href}>
           <span class="converter-format">{tool.format}</span>
           <strong>{tool.name}</strong>
           <span>{tool.description}</span>
@@ -150,6 +150,8 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
   </main>
 
   <script>
+    import { matchesQuery } from "../scripts/tool-search.js";
+
     const searchInput = document.querySelector("#tool-search-input");
     const searchForm = document.querySelector(".tool-search");
     const searchClear = document.querySelector("#tool-search-clear");
@@ -159,12 +161,11 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
     const searchStatus = document.querySelector("#tool-search-status");
 
     function filterTools() {
-      const query = searchInput.value.trim().toLocaleLowerCase();
+      const query = searchInput.value.trim();
       searchClear.hidden = !query;
       let visibleCount = 0;
       for (const tool of searchableTools) {
-        const searchText = `${tool.textContent} ${tool.dataset.searchTerms ?? ""}`.toLocaleLowerCase();
-        const matches = !query || searchText.includes(query);
+        const matches = !query || matchesQuery(tool.dataset.searchText ?? tool.textContent, query);
         tool.hidden = !matches;
         if (matches) visibleCount += 1;
       }

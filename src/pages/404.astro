@@ -1,0 +1,28 @@
+---
+import Icon from "../components/Icon.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { SITE_NAME } from "../config/site.js";
+
+const popular = [
+  { href: "/tools/merge-pdf/", label: "Merge PDF" },
+  { href: "/tools/compress-pdf/", label: "Compress PDF" },
+  { href: "/tools/image-to-pdf/", label: "Images to PDF" },
+  { href: "/tools/png-to-jpg/", label: "PNG to JPG" },
+  { href: "/tools/compress-image/", label: "Compress Image" },
+  { href: "/tools/word-counter/", label: "Word Counter" }
+];
+---
+<SiteLayout title={`Page not found — ${SITE_NAME}`} description="The page you were looking for could not be found." noindex>
+  <main class="content-page not-found-page">
+    <header class="page-hero">
+      <div class="eyebrow">ERROR 404</div>
+      <h1>This page <span>could not be found.</span></h1>
+      <p>The link may be out of date, or the address may contain a typo. Every tool is still available from the homepage.</p>
+    </header>
+    <section class="content-card" aria-labelledby="popular-tools-heading">
+      <h2 id="popular-tools-heading">Popular tools</h2>
+      <ul class="pdf-related">{popular.map((tool) => <li><a href={tool.href}>{tool.label}</a></li>)}</ul>
+      <a class="primary-button" href="/#tools">Browse all tools <Icon name="arrow-right" size={16} /></a>
+    </section>
+  </main>
+</SiteLayout>

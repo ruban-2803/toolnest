@@ -7,6 +7,7 @@ if (typeof document !== "undefined") {
     const toolId = document.body.dataset.toolId;
     const provider = globalThis.zeftoraFeedbackProvider;
     if (typeof provider !== "function" || !toolId) continue;
+    section.hidden = false;
 
     for (const button of buttons) {
       button.disabled = false;

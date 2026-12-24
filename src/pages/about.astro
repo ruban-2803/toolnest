@@ -1,27 +1,30 @@
 ---
 import Icon from "../components/Icon.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import { SITE_MARK, SITE_NAME } from "../config/site.js";
 
-const title = "About Zeftora — Simple Online Tools";
-const description = "Learn about Zeftora and our mission to make everyday online tasks simple, fast, and accessible to everyone.";
+const title = `About ${SITE_NAME} — Simple Online Tools`;
+const description = `Learn about ${SITE_NAME}: free PDF, image, data and text tools that work directly in your browser, without uploads or accounts.`;
 ---
 <SiteLayout title={title} description={description}>
   <main class="content-page">
     <header class="page-hero">
-      <div class="eyebrow">ABOUT ZEFTORA</div>
+      <div class="eyebrow">ABOUT {SITE_NAME.toUpperCase()}</div>
       <h1>Useful tools, <span>without the fuss.</span></h1>
-      <p>Zeftora is a collection of free, browser-based utilities for the small tasks that come up every day.</p>
+      <p>{SITE_NAME} is a collection of free, browser-based utilities for the small file and text tasks that come up every day.</p>
     </header>
 
     <section class="content-card about-content" aria-labelledby="mission-heading">
       <div class="content-copy">
         <h2 id="mission-heading">Our mission</h2>
-        <p>We want to make everyday online tasks simple, fast, and accessible to everyone. Zeftora brings practical utilities together in one easy-to-use place, whether you are working, studying, or taking care of an everyday task.</p>
-        <p>Our tools are free to use and do not require an account. The toolkit includes a <a href="/#text-tools">Word &amp; Character Counter, Text Formatter, and JSON Formatter &amp; Validator</a>, plus <a href="/#converters">image and data file converters</a>.</p>
-        <p>We focus on simplicity, privacy, and ease of use: each tool is designed to help you get a task done without unnecessary steps.</p>
+        <p>We want to make everyday online tasks simple, fast and private. {SITE_NAME} brings practical tools together in one place, whether you are working, studying or sorting out paperwork.</p>
+        <p>The toolkit includes <a href="/#pdf-tools">PDF tools</a> to merge, split, rotate, compress and convert documents; <a href="/#image-tools">image tools</a> to convert, resize and compress JPG, PNG and WEBP files; <a href="/#data-tools">data converters</a> for CSV, JSON, YAML and XML; and <a href="/#text-tools">text utilities</a> such as a word counter and JSON formatter.</p>
+        <h2>How it works</h2>
+        <p>Every tool runs in your web browser. When you choose a file, the page’s code processes it on your own device and gives you the result to download. Your files are not uploaded to a {SITE_NAME} server, and you do not need an account or any software.</p>
+        <p>The tools are free to use. We focus on clear results and honest limits: if a tool cannot handle a file, it tells you why rather than failing silently.</p>
       </div>
       <aside class="about-callout">
-        <span class="about-callout-mark" aria-hidden="true">Z</span>
+        <span class="about-callout-mark" aria-hidden="true">{SITE_MARK}</span>
         <strong>Simple by design</strong>
         <p>Open a tool, do what you came to do, and get on with your day.</p>
         <a class="inline-link" href="/#tools">Explore the tools <Icon name="arrow-right" size={15} /></a>

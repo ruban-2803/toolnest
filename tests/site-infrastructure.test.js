@@ -4,7 +4,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { getFailureCategory, getFileSizeRange, sanitizeAnalyticsProperties } from "../src/scripts/analytics.js";
 import { addRecentTool, MAX_RECENT_TOOLS, normalizeRecentTools } from "../src/scripts/recent-tools.js";
-import { formatSitemapPath } from "../src/scripts/sitemap-paths.js";
+import { formatSitemapPath, isSitemapRoute } from "../src/scripts/sitemap-paths.js";
+import { CLOUDFLARE_BEACON_TOKEN, GOOGLE_SITE_VERIFICATION } from "../src/config/site.js";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 
@@ -102,4 +103,19 @@ test("static internal links resolve to a page, public asset, or configured redir
   }
 
   assert.deepEqual(brokenLinks, []);
+});
+
+test("the 404 page is excluded from the sitemap while public pages are kept", () => {
+  assert.equal(isSitemapRoute(formatSitemapPath("./404.astro")), false);
+  assert.equal(isSitemapRoute(formatSitemapPath("./tools/merge-pdf.astro")), true);
+  assert.equal(isSitemapRoute(formatSitemapPath("./index.astro")), true);
+});
+
+test("the shared layout keeps Search Console verification and Cloudflare Web Analytics", async () => {
+  const layout = await readFile(`${repositoryRoot}/src/layouts/SiteLayout.astro`, "utf8");
+  assert.equal(GOOGLE_SITE_VERIFICATION, "XsSU65fVzmV8Jk7wr0tUxSa3zn18GXfZ5krbzOXUN_k");
+  assert.equal(CLOUDFLARE_BEACON_TOKEN, "12c98cde187442e6957f023b26f22bc6");
+  assert.match(layout, /name="google-site-verification" content=\{GOOGLE_SITE_VERIFICATION\}/u);
+  assert.match(layout, /static\.cloudflareinsights\.com\/beacon\.min\.js/u);
+  assert.match(layout, /token: CLOUDFLARE_BEACON_TOKEN/u);
 });
