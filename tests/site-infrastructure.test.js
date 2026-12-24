@@ -41,6 +41,12 @@ test("analytics accepts only allowlisted, non-identifying properties", () => {
   });
 });
 
+test("analytics keeps preset IDs but drops free text in their place", () => {
+  assert.deepEqual(sanitizeAnalyticsProperties({ preset: "ibps-photo" }), { preset: "ibps-photo" });
+  assert.deepEqual(sanitizeAnalyticsProperties({ preset: "My Photo.jpg" }), {});
+  assert.deepEqual(sanitizeAnalyticsProperties({ preset: "x".repeat(41) }), {});
+});
+
 test("analytics buckets file sizes and classifies common failures", () => {
   assert.equal(getFileSizeRange(1024), "lt1mb");
   assert.equal(getFileSizeRange(2 * 1024 * 1024), "1-10mb");

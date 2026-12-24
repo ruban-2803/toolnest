@@ -1,0 +1,97 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Icon from "./Icon.astro";
+import ToolFeedback from "./ToolFeedback.astro";
+import RelatedTools from "./RelatedTools.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import { EXAM_LIMITS, EXAM_PRESETS, EXAM_PRESETS_CHECKED } from "../config/exam-presets.js";
+
+interface FAQ {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  title: string;
+  pageTitle: string;
+  description: string;
+  details: string;
+  instructions: string[];
+  faqs: FAQ[];
+}
+
+const { title, pageTitle, description, details, instructions, faqs } = Astro.props;
+const groups = [...new Set(EXAM_PRESETS.map((preset) => preset.group))];
+const first = EXAM_PRESETS[0];
+---
+<SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
+  <main class="content-page converter-page">
+    <header class="page-hero">
+      <Breadcrumbs />
+      <div class="eyebrow">BROWSER-BASED IMAGE TOOL</div>
+      <h1>{pageTitle}</h1>
+      <p>{description}</p>
+    </header>
+    <section class="content-card converter-card exam-photo" data-exam-photo>
+      <div class="image-options exam-settings">
+        <div class="exam-preset-field">
+          <label class="field-label" for="exam-preset">Exam and document</label>
+          <select class="pdf-text-input" id="exam-preset" data-preset>
+            {groups.map((group) => <optgroup label={group}>{EXAM_PRESETS.filter((preset) => preset.group === group).map((preset) => <option value={preset.id}>{preset.label} · {preset.width} × {preset.height} px · {preset.minKB}–{preset.maxKB} KB</option>)}</optgroup>)}
+            <option value="custom">Custom size</option>
+          </select>
+          <p class="pdf-hint" data-preset-note aria-live="polite">{first.note ?? ""}</p>
+        </div>
+        <div><label class="field-label" for="exam-width">Width (pixels)</label><input class="pdf-text-input" id="exam-width" data-width type="number" min={EXAM_LIMITS.minDimension} max={EXAM_LIMITS.maxDimension} value={first.width} inputmode="numeric" /></div>
+        <div><label class="field-label" for="exam-height">Height (pixels)</label><input class="pdf-text-input" id="exam-height" data-height type="number" min={EXAM_LIMITS.minDimension} max={EXAM_LIMITS.maxDimension} value={first.height} inputmode="numeric" /></div>
+        <div><label class="field-label" for="exam-min">Minimum size (KB)</label><input class="pdf-text-input" id="exam-min" data-min-kb type="number" min="0" max={EXAM_LIMITS.maxKB} value={first.minKB} inputmode="numeric" /></div>
+        <div><label class="field-label" for="exam-max">Maximum size (KB)</label><input class="pdf-text-input" id="exam-max" data-max-kb type="number" min="5" max={EXAM_LIMITS.maxKB} value={first.maxKB} inputmode="numeric" /></div>
+        <p class="pdf-hint exam-checked">Sizes from recent notifications, checked {EXAM_PRESETS_CHECKED}. Rules change between exams and years: confirm them in your official notification and edit any value if needed.</p>
+      </div>
+      <label class="upload-zone" data-drop-zone for="exam-input">
+        <input id="exam-input" class="converter-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
+        <span class="upload-icon"><Icon name="upload" size={22} /></span>
+        <strong>Drop your photo or signature here</strong>
+        <span class="upload-prompt">or <span class="upload-browse">browse files</span></span>
+        <small>JPG, PNG or WEBP · up to 20 MB · Processed locally on your device</small>
+      </label>
+      <div class="exam-editor" data-editor hidden>
+        <p class="field-label" id="exam-crop-label">Position the image in the frame</p>
+        <canvas class="exam-crop" data-crop tabindex="0" role="img" aria-labelledby="exam-crop-label" aria-describedby="exam-crop-help"></canvas>
+        <div class="exam-zoom"><label class="field-label" for="exam-zoom">Zoom</label><input id="exam-zoom" data-zoom type="range" min="1" max="4" step="0.01" value="1" /></div>
+        <p class="pdf-hint" id="exam-crop-help">Drag the image, or select it and use the arrow keys, to move it. Everything inside the frame is kept.</p>
+      </div>
+      <div class="converter-actions">
+        <button class="small-primary" type="button" data-process>Create image</button>
+        <a class="small-primary download-result" data-download hidden>Download JPG</a>
+        <button class="format-button" type="button" data-reset>Reset</button>
+      </div>
+      <img class="exam-result" data-result alt="The finished image" hidden />
+      <p class="converter-status" data-status role="status" aria-live="polite">Choose an exam, then add your photo or signature.</p>
+      <p class="converter-privacy">Your image is processed locally in your browser and is never uploaded.</p>
+    </section>
+    <ToolFeedback />
+    <article class="converter-details">
+      <h2>About this tool</h2>
+      <p>{details}</p>
+      <h2>How to use it</h2>
+      <ol>{instructions.map((instruction) => <li>{instruction}</li>)}</ol>
+      <h2>Built-in sizes</h2>
+      <div class="exam-table-wrap" tabindex="0" role="region" aria-label="Built-in exam sizes">
+        <table class="exam-table">
+          <thead><tr><th scope="col">Exam</th><th scope="col">Document</th><th scope="col">Pixels</th><th scope="col">File size</th></tr></thead>
+          <tbody>{EXAM_PRESETS.map((preset) => <tr><td>{preset.group}</td><td>{preset.label}</td><td>{preset.width} × {preset.height}</td><td>{preset.minKB}–{preset.maxKB} KB</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>Checked {EXAM_PRESETS_CHECKED}. Always follow the official notification for your exam if it differs.</p>
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+      <RelatedTools />
+    </article>
+  </main>
+</SiteLayout>
+
+<script>
+  import "../scripts/exam-photo-tool.js";
+  import "../scripts/upload-ui.js";
+</script>

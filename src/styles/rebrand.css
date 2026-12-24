@@ -2531,3 +2531,122 @@ textarea:focus-visible {
 .target-size-field .pdf-hint {
   margin: 10px 0 0;
 }
+
+/* Exam photo & signature resizer */
+.exam-settings .exam-preset-field,
+.exam-settings .exam-checked {
+  grid-column: 1 / -1;
+}
+
+.exam-settings .exam-checked {
+  margin: 0;
+}
+
+.exam-preset-field .pdf-hint:empty {
+  display: none;
+}
+
+.exam-editor {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.exam-editor[hidden] {
+  display: none;
+}
+
+.exam-editor > .field-label {
+  justify-self: start;
+  margin: 0;
+}
+
+.exam-crop {
+  max-width: 100%;
+  border: 2px solid var(--primary);
+  border-radius: 4px;
+  background: #fff;
+  cursor: grab;
+  touch-action: none;
+}
+
+.exam-crop:active {
+  cursor: grabbing;
+}
+
+.exam-crop:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  outline-offset: 3px;
+}
+
+.exam-zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 320px);
+}
+
+.exam-zoom .field-label {
+  margin: 0;
+}
+
+.exam-zoom input {
+  flex: 1;
+  min-height: 36px;
+  accent-color: var(--primary);
+}
+
+.exam-editor .pdf-hint {
+  margin: 0;
+  text-align: center;
+}
+
+.exam-result {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  margin: 16px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.exam-result[hidden] {
+  display: none;
+}
+
+.exam-table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.exam-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.exam-table th,
+.exam-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.exam-table th {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  /* Short number fields fit two per row even on phones. */
+  .image-options.exam-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

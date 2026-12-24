@@ -40,6 +40,8 @@ export function sanitizeAnalyticsProperties(properties = {}) {
   if (["yes", "no"].includes(properties.feedbackVote)) safe.feedbackVote = properties.feedbackVote;
   if (["lt1mb", "1-10mb", "10-50mb", "gt50mb"].includes(properties.fileSizeRange)) safe.fileSizeRange = properties.fileSizeRange;
   if (FAILURE_CATEGORIES.has(properties.failureCategory)) safe.failureCategory = properties.failureCategory;
+  // A built-in preset ID such as "ibps-photo" (never user-entered text).
+  if (typeof properties.preset === "string" && properties.preset.length <= 40 && TOOL_ID_PATTERN.test(properties.preset)) safe.preset = properties.preset;
 
   const fileCount = boundedCount(properties.fileCount);
   const successCount = boundedCount(properties.successCount);

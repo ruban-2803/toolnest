@@ -1,0 +1,18 @@
+---
+import ExamPhotoTool from "../../components/ExamPhotoTool.astro";
+---
+<ExamPhotoTool
+  title="Exam Photo and Signature Resizer - IBPS, SSC, UPSC, NEET Sizes"
+  pageTitle="Exam Photo & Signature Resizer"
+  description="Resize and crop your photo, signature or thumb impression to the exact pixels and KB range that IBPS, SSC, UPSC and NEET application forms ask for. Processed locally in your browser."
+  details="Application portals reject images that are not exactly the right size. Choose your exam and document, position your photo or signature in the frame, and the tool creates a JPG with the exact pixel dimensions and a file size inside the allowed KB range, at the best quality that fits. You can also enter any custom size from your notification."
+  instructions={["Choose your exam and document, or select Custom size and enter the values from your notification.", "Add a clear photo or a scan of your signature (JPG, PNG or WEBP).", "Drag and zoom so your face or signature fills the frame, then select Create image.", "Check the size shown and download the JPG for your application."]}
+  faqs={[
+    { question: "Are these sizes official?", answer: "They come from recent notifications and were checked on the date shown, but exams change their rules. Always compare with the official notification for your exam and year; every value can be edited." },
+    { question: "Why does my file need a minimum size?", answer: "Some portals reject very small files. The tool uses the highest quality that fits the maximum. If a plain image, such as a signature, is still below the minimum, it adds blank metadata to the file to reach it; the picture itself does not change." },
+    { question: "How is 1 KB counted?", answer: "Portals differ, so the tool stays inside the range either way: the maximum is checked with 1 KB = 1,000 bytes and the minimum with 1 KB = 1,024 bytes." },
+    { question: "How should I prepare my signature?", answer: "Sign with a black pen on plain white paper, photograph or scan it in good light, then crop tightly around the signature in the frame. Transparent areas become white." },
+    { question: "Does the photo need a white background?", answer: "Most exams ask for a recent colour photo with a light or white background and your face clearly visible. This tool resizes and crops; it does not change the background." },
+    { question: "Does this upload my photo?", answer: "No. Everything happens in your browser and the image never leaves your device." }
+  ]}
+/>
