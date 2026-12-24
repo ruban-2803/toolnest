@@ -45,7 +45,11 @@ No contact email is currently configured. To add one, set `CONTACT_EMAIL` in `sr
 
 Cloudflare Web Analytics is loaded once from the shared layout, in production builds only (`npm run build`), so `npm run dev` sessions are not counted. A separate, allowlisted event layer is disabled by default and never includes filenames, input text, file contents, exact file sizes, or personal data. To connect it to an already-loaded event provider, set `PUBLIC_ANALYTICS_PROVIDER` to `umami` or `custom`; the former calls the provider's `umami.track` API, and the latter calls `window.zeftoraAnalyticsProvider(name, properties)`. The default `none` setting only dispatches sanitized `zeftora:analytics` browser events and makes no external event-provider calls. The site does not load an additional analytics provider automatically. Advertising is not implemented. Update the privacy policy if additional services affect data practices.
 
-Tool feedback is deliberately disabled until a secure persistence service is configured. To enable it, load `window.zeftoraFeedbackProvider({ toolId, vote })` before the shared page script; resolve only after the backend confirms storage. The UI accepts `true` or `{ stored: true }` as confirmation and sends only the tool ID and yes/no vote. Do not collect file names, file contents, or entered text.
+## Tool feedback
+
+Every tool page has a "Did this tool work for you?" widget (Yes/No plus an optional comment of up to 500 characters). It is **hidden until a storage service is configured**, so visitors never see a form that does not save anything, and it only says "Thanks" after the service confirms the feedback was stored.
+
+To enable it, deploy the small, separate Cloudflare Worker in `services/feedback-worker/` (step-by-step guide in its README), then build the site with `PUBLIC_FEEDBACK_ENDPOINT` set to the Worker's URL. That build also adds a "Tool feedback" section to the privacy policy. Only the tool ID, the vote and the optional comment are sent; no file names, file contents or personal data.
 
 ## Search engine setup
 

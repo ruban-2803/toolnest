@@ -1,11 +1,22 @@
-<!-- Hidden until a feedback storage provider is configured; see README "Tool feedback". -->
-<section class="tool-feedback" aria-labelledby="tool-feedback-heading" hidden>
+---
+// "Did this tool work for you?" widget. It stays hidden until a feedback
+// storage service is configured (see README, "Tool feedback"), so visitors
+// never see a form that does not actually save anything.
+const endpoint = import.meta.env.PUBLIC_FEEDBACK_ENDPOINT ?? "";
+---
+<section class="tool-feedback" aria-labelledby="tool-feedback-heading" data-feedback-endpoint={endpoint} hidden>
   <div>
     <h2 id="tool-feedback-heading">Did this tool work for you?</h2>
-    <p data-feedback-status role="status" aria-live="polite">Let us know with one click. Only your yes/no answer and the tool name are sent.</p>
+    <p data-feedback-status role="status" aria-live="polite">One click helps us improve it. Only your answer, an optional comment and the tool name are sent.</p>
   </div>
   <div class="tool-feedback-actions">
-    <button class="format-button" type="button" data-feedback-vote="yes" disabled>Yes</button>
-    <button class="format-button" type="button" data-feedback-vote="no" disabled>No</button>
+    <button class="format-button" type="button" data-feedback-vote="yes" aria-pressed="false" disabled>Yes</button>
+    <button class="format-button" type="button" data-feedback-vote="no" aria-pressed="false" disabled>No</button>
   </div>
+  <form class="tool-feedback-form" data-feedback-form hidden>
+    <label class="field-label" for="tool-feedback-message" data-feedback-label>Anything we should know? (optional)</label>
+    <textarea id="tool-feedback-message" class="tool-textarea" data-feedback-message maxlength="500" rows="3" placeholder="For example: the file was too large, or the result looked wrong."></textarea>
+    <p class="pdf-hint">Please do not include personal information or the contents of your files.</p>
+    <button class="small-primary" type="submit" data-feedback-submit>Send feedback</button>
+  </form>
 </section>

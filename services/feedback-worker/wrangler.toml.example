@@ -1,0 +1,13 @@
+# Copy to wrangler.toml, then fill in database_id (see README.md).
+name = "zeftora-feedback"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Only this website may send feedback. Change it if the site moves to a new domain.
+ALLOWED_ORIGIN = "https://toolnest.rubiksruban.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zeftora-feedback"
+database_id = "PASTE-THE-ID-FROM-wrangler-d1-create"

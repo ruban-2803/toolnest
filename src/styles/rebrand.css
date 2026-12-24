@@ -2389,3 +2389,21 @@ textarea:focus-visible {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.tool-feedback {
+  flex-wrap: wrap;
+}
+
+.tool-feedback-form {
+  flex: 1 0 100%;
+}
+
+.tool-feedback-form .tool-textarea {
+  height: auto;
+  min-height: 80px;
+}
+
+.tool-feedback-actions button[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
