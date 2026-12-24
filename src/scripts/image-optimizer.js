@@ -4,6 +4,7 @@ import { getFailureCategory, getFileSizeRange, trackEvent } from "./analytics.js
 import { computeResizeDimensions, IMAGE_LIMITS } from "./image-sizing.js";
 import { createZip, uniqueFilename } from "./zip-download.js";
 import { compressToTarget, parseTargetKB, TARGET_SIZE_LIMITS } from "./target-size.js";
+import { installTargetSizeField } from "./target-size-ui.js";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -161,10 +162,9 @@ function installOptimizer(card) {
   const zipDownload = card.querySelector("[data-zip-download]");
   const results = card.querySelector("[data-batch-results]");
   const targetInput = card.querySelector("[data-target-kb]");
-  const presetButtons = [...card.querySelectorAll("[data-target-preset]")];
   const defaultFormat = outputFormat?.value;
-  const defaultTarget = targetInput?.value;
   const usesOutputFormat = mode === "compress-image" || mode === "compress-to-size";
+  const targetField = installTargetSizeField(card, TARGET_SIZE_LIMITS);
   const processLabel = processButton.textContent;
   let originalRatio = 1;
   let busy = false;
@@ -253,19 +253,7 @@ function installOptimizer(card) {
       }
     });
     keepRatio.addEventListener("change", updateBatchNote);
-  } else if (mode === "compress-to-size") {
-    const syncPresets = () => {
-      for (const button of presetButtons) button.setAttribute("aria-pressed", String(button.dataset.targetPreset === targetInput.value));
-    };
-    for (const button of presetButtons) {
-      button.addEventListener("click", () => { targetInput.value = button.dataset.targetPreset; syncPresets(); });
-    }
-    targetInput.addEventListener("input", syncPresets);
-    // Links such as /tools/compress-image-to-kb/?kb=20 preselect a size.
-    const requested = Number(new URLSearchParams(location.search).get("kb"));
-    if (requested >= TARGET_SIZE_LIMITS.minKB && requested <= TARGET_SIZE_LIMITS.maxKB) targetInput.value = String(Math.round(requested));
-    syncPresets();
-  } else {
+  } else if (mode !== "compress-to-size") {
     quality.addEventListener("input", () => { qualityLabel.textContent = `${quality.value}%`; });
   }
 
@@ -416,10 +404,7 @@ function installOptimizer(card) {
     input.dispatchEvent(new Event("change", { bubbles: true }));
     if (keepRatio) keepRatio.checked = true;
     if (outputFormat) outputFormat.value = defaultFormat;
-    if (targetInput) {
-      targetInput.value = defaultTarget;
-      targetInput.dispatchEvent(new Event("input"));
-    }
+    targetField.reset();
     if (quality) {
       quality.value = "80";
       qualityLabel.textContent = "80%";

@@ -56,7 +56,8 @@ export const TOOLS = [
   { id: "merge-pdf", category: "pdf-tools", name: "Merge PDF", format: "PDF AND PDF", summary: "Combine PDF files in the order you choose.", terms: "join combine append", related: ["split-pdf", "compress-pdf", "rotate-pdf", "image-to-pdf"] },
   { id: "split-pdf", category: "pdf-tools", name: "Split PDF", format: "PDF PAGES", summary: "Extract selected pages or ranges from a PDF.", terms: "extract separate divide pages remove", related: ["merge-pdf", "rotate-pdf", "compress-pdf", "pdf-to-jpg"] },
   { id: "rotate-pdf", category: "pdf-tools", name: "Rotate PDF", format: "PDF ROTATION", summary: "Rotate PDF pages by 90°, 180° or 270°.", terms: "turn orientation clockwise sideways", related: ["split-pdf", "merge-pdf", "compress-pdf", "pdf-to-jpg"] },
-  { id: "compress-pdf", category: "pdf-tools", name: "Compress PDF", format: "PDF OPTIMIZATION", summary: "Make a PDF smaller and easier to share.", terms: "reduce size optimize shrink smaller email", related: ["merge-pdf", "split-pdf", "pdf-to-jpg", "compress-image"] },
+  { id: "compress-pdf", category: "pdf-tools", name: "Compress PDF", format: "PDF OPTIMIZATION", summary: "Make a PDF smaller and easier to share.", terms: "reduce size optimize shrink smaller email", related: ["compress-pdf-to-kb", "merge-pdf", "split-pdf", "compress-image"] },
+  { id: "compress-pdf-to-kb", category: "pdf-tools", name: "Compress PDF to KB", format: "PDF TARGET SIZE", summary: "Shrink a PDF to 100 KB, 200 KB or any size a form allows.", terms: "kb mb 100kb 200kb 300kb 500kb 1mb reduce size under below limit form application upload certificate marksheet scan document smaller", related: ["compress-pdf", "compress-image-to-kb", "merge-pdf", "split-pdf"] },
   { id: "pdf-to-jpg", category: "pdf-tools", name: "PDF to JPG", format: "PDF TO JPG", summary: "Render PDF pages as downloadable JPG images.", terms: "jpeg image export pages picture", related: ["image-to-pdf", "compress-pdf", "split-pdf", "compress-image"] },
 
   // Image
@@ -85,7 +86,7 @@ export const TOOLS = [
 ];
 
 /** Tools promoted in the homepage hero, footer and 404 page, in order. */
-export const POPULAR_TOOL_IDS = ["merge-pdf", "compress-pdf", "image-to-pdf", "pdf-to-jpg", "compress-image", "compress-image-to-kb", "exam-photo-resizer", "resize-image", "png-to-jpg", "word-counter"];
+export const POPULAR_TOOL_IDS = ["merge-pdf", "compress-pdf", "image-to-pdf", "pdf-to-jpg", "compress-image", "compress-image-to-kb", "compress-pdf-to-kb", "exam-photo-resizer", "resize-image", "png-to-jpg", "word-counter"];
 
 const toolsById = new Map(TOOLS.map((tool) => [tool.id, tool]));
 

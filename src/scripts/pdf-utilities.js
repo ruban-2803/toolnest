@@ -1,10 +1,12 @@
-// Compress PDF and PDF to JPG. Both run entirely in the browser:
+// Compress PDF, Compress PDF to KB and PDF to JPG. All run entirely in the browser:
 // pdf-lib rewrites PDFs, PDF.js renders pages to a canvas.
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { compressPdf } from "./pdf-tools.js";
 import { computeRenderScale, PDF_COMPRESSION_LEVELS, PDF_LIMITS } from "./pdf-helpers.js";
 import { getFailureCategory, getFileSizeRange, trackEvent } from "./analytics.js";
 import { createZip } from "./zip-download.js";
+import { parsePdfTargetKB, PDF_TARGET_LIMITS, PDF_TARGET_QUALITY, planPdfRaster, startDpi } from "./pdf-target.js";
+import { installTargetSizeField } from "./target-size-ui.js";
 
 const MB = 1024 * 1024;
 const JPG_PAGE_DPI = 144;
@@ -63,8 +65,14 @@ async function loadPdfJs(file) {
   return pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
 }
 
-/** Renders one PDF.js page to a JPEG blob. The canvas is released afterwards. */
-async function renderPageToJpeg(page, dpi, quality) {
+function encodeJpeg(canvas, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Your browser could not encode a page image.")), "image/jpeg", quality);
+  });
+}
+
+/** Renders one PDF.js page to a white-backed canvas; call release() when done. */
+async function renderPageCanvas(page, dpi) {
   const base = page.getViewport({ scale: 1 });
   const scale = computeRenderScale(base.width, base.height, dpi);
   const viewport = page.getViewport({ scale });
@@ -77,13 +85,111 @@ async function renderPageToJpeg(page, dpi, quality) {
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, canvas.width, canvas.height);
   await page.render({ canvasContext: context, viewport }).promise;
-  const blob = await new Promise((resolve, reject) => {
-    canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Your browser could not encode a page image.")), "image/jpeg", quality);
-  });
-  canvas.width = 1;
-  canvas.height = 1;
-  page.cleanup();
-  return { blob, widthPt: base.width, heightPt: base.height };
+  return {
+    canvas,
+    widthPt: base.width,
+    heightPt: base.height,
+    release() {
+      canvas.width = 1;
+      canvas.height = 1;
+      page.cleanup();
+    }
+  };
+}
+
+/** Renders one PDF.js page to a JPEG blob. The canvas is released afterwards. */
+async function renderPageToJpeg(page, dpi, quality) {
+  const rendered = await renderPageCanvas(page, dpi);
+  try {
+    return { blob: await encodeJpeg(rendered.canvas, quality), widthPt: rendered.widthPt, heightPt: rendered.heightPt };
+  } finally {
+    rendered.release();
+  }
+}
+
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+/** Builds a PDF whose pages are JPEGs at the given DPI and quality. */
+async function buildRasterPdf(source, PDFDocument, dpi, quality, onProgress) {
+  const output = await PDFDocument.create();
+  for (let pageNumber = 1; pageNumber <= source.numPages; pageNumber += 1) {
+    onProgress(pageNumber, source.numPages);
+    const { blob, widthPt, heightPt } = await renderPageToJpeg(await source.getPage(pageNumber), dpi, quality);
+    const image = await output.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+    output.addPage([widthPt, heightPt]).drawImage(image, { x: 0, y: 0, width: widthPt, height: heightPt });
+    await nextFrame();
+  }
+  return output.save({ useObjectStreams: true });
+}
+
+/**
+ * Compress to at most targetBytes: lossless first (text stays selectable); otherwise pages
+ * become JPEGs at a quality and DPI planned from measurements (see pdf-target.js).
+ * Resolves to { bytes, method: "original" | "lossless" | "raster", dpi? }.
+ */
+async function compressPdfToTarget(file, targetBytes, onStatus) {
+  const { PDFDocument } = await import("pdf-lib");
+  onStatus("Trying lossless compression…");
+  const original = new Uint8Array(await file.arrayBuffer());
+  const lossless = await compressPdf(file, PDFDocument);
+  if (original.length <= targetBytes && original.length <= lossless.length) return { bytes: original, method: "original" };
+  if (lossless.length <= targetBytes) return { bytes: lossless, method: "lossless" };
+
+  const source = await loadPdfJs(file);
+  try {
+    const pageCount = source.numPages;
+    if (pageCount > PDF_LIMITS.maxStrongCompressPages) {
+      throw new Error(`This PDF has ${pageCount} pages. Compressing to a target size supports up to ${PDF_LIMITS.maxStrongCompressPages} pages; split it first.`);
+    }
+    const impossible = () => new Error(`This PDF cannot be made smaller than ${Math.round(targetBytes / 1000)} KB while staying readable. Try a larger size, or split it into smaller PDFs.`);
+    let dpi = startDpi(targetBytes, pageCount);
+    let raisedDpi = false;
+    let best = null; // the largest built file that fits
+    for (let round = 0; round < 6; round += 1) {
+      const pages = [];
+      for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+        onStatus(`Measuring page ${pageNumber} of ${pageCount}…`);
+        const rendered = await renderPageCanvas(await source.getPage(pageNumber), dpi);
+        try {
+          const [low, mid, high] = await Promise.all(
+            [PDF_TARGET_QUALITY.low, PDF_TARGET_QUALITY.mid, PDF_TARGET_QUALITY.high].map((quality) => encodeJpeg(rendered.canvas, quality))
+          );
+          pages.push({ low: low.size, mid: mid.size, high: high.size });
+        } finally {
+          rendered.release();
+        }
+        await nextFrame();
+      }
+      let safety = 0.96;
+      let plan = planPdfRaster({ pages, targetBytes, dpi, safety });
+      // Plenty of room even at high quality: measure once more at a sharper resolution.
+      if (plan.sharperDpi && !raisedDpi && !best) {
+        raisedDpi = true;
+        dpi = plan.sharperDpi;
+        continue;
+      }
+      let lastQuality = 0;
+      for (let build = 0; build < 3 && plan.quality; build += 1) {
+        if (best && plan.quality < lastQuality + 0.02) break; // a retry would not be sharper
+        lastQuality = plan.quality;
+        const bytes = await buildRasterPdf(source, PDFDocument, dpi, plan.quality, (page, total) => onStatus(`Compressing page ${page} of ${total}…`));
+        if (bytes.length <= targetBytes) {
+          if (!best || bytes.length > best.bytes.length) best = { bytes, method: "raster", dpi };
+          // Well under the target with room to improve: correct the budget upward once.
+          if (bytes.length >= targetBytes * 0.9 || plan.quality >= PDF_TARGET_QUALITY.high) return best;
+        }
+        // Adjust the budget by the observed error (down when over, up when far under) and re-plan.
+        safety = Math.min(0.99, safety * (targetBytes / bytes.length) * 0.98);
+        plan = planPdfRaster({ pages, targetBytes, dpi, safety });
+      }
+      if (best) return best;
+      if (plan.impossible) throw impossible();
+      dpi = plan.dpi ?? Math.floor(dpi * 0.85);
+    }
+    throw impossible();
+  } finally {
+    await source.destroy().catch(() => {});
+  }
 }
 
 /**
@@ -96,16 +202,7 @@ async function rasterizePdf(file, level, onProgress) {
     if (source.numPages > PDF_LIMITS.maxStrongCompressPages) {
       throw new Error(`This PDF has ${source.numPages} pages. Strong compression supports up to ${PDF_LIMITS.maxStrongCompressPages} pages; split it first or use Lossless.`);
     }
-    const output = await PDFDocument.create();
-    for (let pageNumber = 1; pageNumber <= source.numPages; pageNumber += 1) {
-      onProgress(pageNumber, source.numPages);
-      const page = await source.getPage(pageNumber);
-      const { blob, widthPt, heightPt } = await renderPageToJpeg(page, level.dpi, level.quality);
-      const image = await output.embedJpg(new Uint8Array(await blob.arrayBuffer()));
-      output.addPage([widthPt, heightPt]).drawImage(image, { x: 0, y: 0, width: widthPt, height: heightPt });
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    }
-    return output.save({ useObjectStreams: true });
+    return await buildRasterPdf(source, PDFDocument, level.dpi, level.quality, onProgress);
   } finally {
     await source.destroy().catch(() => {});
   }
@@ -126,6 +223,8 @@ function installUtility(card) {
   const levelSelect = card.querySelector("[data-compression-level]");
   const levelNote = card.querySelector("[data-level-note]");
   const results = card.querySelector("[data-results]");
+  const targetInput = card.querySelector("[data-target-kb]");
+  const targetField = installTargetSizeField(card, PDF_TARGET_LIMITS);
   let pageImages = [];
   let busy = false;
   let runId = 0;
@@ -193,12 +292,23 @@ function installUtility(card) {
       if (!file) input.focus();
       return;
     }
+    let targetKB;
+    if (mode === "compress-pdf-to-kb") {
+      try {
+        targetKB = parsePdfTargetKB(targetInput.value);
+      } catch (error) {
+        setStatus(status, error.message, "error");
+        targetInput.focus();
+        return;
+      }
+    }
 
     busy = true;
     processButton.disabled = true;
     resetButton.disabled = true;
     input.disabled = true;
     if (levelSelect) levelSelect.disabled = true;
+    if (targetInput) targetInput.disabled = true;
     clearOutputs();
     const currentRun = runId;
     setStatus(status, "Reading the PDF locally…");
@@ -206,7 +316,18 @@ function installUtility(card) {
     track("conversion_started", file);
 
     try {
-      if (mode === "compress-pdf") {
+      if (mode === "compress-pdf-to-kb") {
+        const result = await compressPdfToTarget(file, targetKB * 1000, (message) => setStatus(status, message));
+        const blob = new Blob([result.bytes], { type: "application/pdf" });
+        setDownload(download, blob, `${baseName(file)}-${targetKB}kb.pdf`);
+        const sizes = `${formatSize(file.size)} → ${formatSize(blob.size)}, within ${targetKB.toLocaleString("en")} KB`;
+        const how = {
+          original: `This PDF is already within ${targetKB.toLocaleString("en")} KB (${formatSize(file.size)}), so nothing needed to change.`,
+          lossless: `Done: ${sizes}. Lossless compression was enough, so text and links are unchanged.`,
+          raster: `Done: ${sizes}. Pages were turned into images at ${result.dpi} DPI, so text can no longer be selected or searched.`
+        };
+        setStatus(status, how[result.method], "success");
+      } else if (mode === "compress-pdf") {
         const level = PDF_COMPRESSION_LEVELS[levelSelect?.value] ?? PDF_COMPRESSION_LEVELS.lossless;
         let bytes;
         if (level.raster) {
@@ -280,6 +401,7 @@ function installUtility(card) {
       resetButton.disabled = false;
       input.disabled = false;
       if (levelSelect) levelSelect.disabled = false;
+      if (targetInput) targetInput.disabled = false;
     }
   });
 
@@ -311,6 +433,7 @@ function installUtility(card) {
       levelSelect.value = "lossless";
       syncLevelNote();
     }
+    targetField.reset();
   });
 
   window.addEventListener("pagehide", clearOutputs, { once: true });

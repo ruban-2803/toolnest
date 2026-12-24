@@ -5,6 +5,7 @@ import ToolFeedback from "./ToolFeedback.astro";
 import RelatedTools from "./RelatedTools.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import { PDF_LIMITS } from "../scripts/pdf-helpers.js";
+import { PDF_TARGET_LIMITS, PDF_TARGET_PRESETS_KB } from "../scripts/pdf-target.js";
 
 const MB = 1024 * 1024;
 
@@ -14,7 +15,9 @@ interface FAQ {
 }
 
 interface Props {
-  mode: "compress-pdf" | "pdf-to-jpg";
+  mode: "compress-pdf" | "pdf-to-jpg" | "compress-pdf-to-kb";
+  /** Initial target for compress-pdf-to-kb, in KB. */
+  defaultTargetKB?: number;
   title: string;
   pageTitle: string;
   description: string;
@@ -23,8 +26,10 @@ interface Props {
   faqs: FAQ[];
 }
 
-const { mode, title, pageTitle, description, details, instructions, faqs } = Astro.props;
+const { mode, title, pageTitle, description, details, instructions, faqs, defaultTargetKB = 200 } = Astro.props;
 const isRasterizer = mode === "pdf-to-jpg";
+const isTargetSize = mode === "compress-pdf-to-kb";
+const presetLabel = (kb: number) => kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`;
 ---
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page">
@@ -45,6 +50,15 @@ const isRasterizer = mode === "pdf-to-jpg";
       <p class="selected-file" data-selected-file aria-live="polite">No PDF selected</p>
       {isRasterizer ? <div class="pdf-options">
         <div><label class="field-label" for={`${mode}-quality`}>JPG quality</label><select class="pdf-text-input" id={`${mode}-quality`} data-quality><option value="0.85">High</option><option value="0.7">Balanced</option><option value="0.55">Smaller files</option></select></div>
+      </div> : isTargetSize ? <div class="pdf-options pdf-single-option">
+        <div class="target-size-field">
+          <label class="field-label" for={`${mode}-target`}>Maximum file size (KB)</label>
+          <input class="pdf-text-input" id={`${mode}-target`} data-target-kb type="number" min={PDF_TARGET_LIMITS.minKB} max={PDF_TARGET_LIMITS.maxKB} step="1" value={defaultTargetKB} inputmode="numeric" aria-describedby={`${mode}-target-hint`} />
+          <div class="target-size-presets" role="group" aria-label="Common sizes">
+            {PDF_TARGET_PRESETS_KB.map((kb) => <button class="format-button" type="button" data-target-preset={kb} aria-pressed={String(kb === defaultTargetKB)}>{presetLabel(kb)}</button>)}
+          </div>
+          <p class="pdf-hint" id={`${mode}-target-hint`}>The tool first tries lossless compression. If that is not enough, pages are turned into images, so text can no longer be selected or searched.</p>
+        </div>
       </div> : <div class="pdf-options pdf-single-option">
         <div>
           <label class="field-label" for={`${mode}-level`}>Compression level</label>
@@ -74,7 +88,7 @@ const isRasterizer = mode === "pdf-to-jpg";
       <h2>How to use it</h2>
       <ol>{instructions.map((instruction) => <li>{instruction}</li>)}</ol>
       <h2>Supported files and limits</h2>
-      <p>{isRasterizer ? `Unencrypted PDF files up to ${PDF_LIMITS.maxPdfBytes / MB} MB with up to ${PDF_LIMITS.maxRasterPages} pages per run. Pages are rendered at about ${144} DPI.` : `Unencrypted PDF files up to ${PDF_LIMITS.maxPdfBytes / MB} MB. Strong and Maximum compression support up to ${PDF_LIMITS.maxStrongCompressPages} pages per run.`} Page count, image content and your device’s memory affect processing time.</p>
+      <p>{isRasterizer ? `Unencrypted PDF files up to ${PDF_LIMITS.maxPdfBytes / MB} MB with up to ${PDF_LIMITS.maxRasterPages} pages per run. Pages are rendered at about ${144} DPI.` : `Unencrypted PDF files up to ${PDF_LIMITS.maxPdfBytes / MB} MB. ${isTargetSize ? "Compressing to a target size" : "Strong and Maximum compression"} support${isTargetSize ? "s" : ""} up to ${PDF_LIMITS.maxStrongCompressPages} pages per run.`} Page count, image content and your device’s memory affect processing time.</p>
       <h2>Frequently asked questions</h2>
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
       <RelatedTools />

@@ -1,0 +1,18 @@
+---
+import PdfUtility from "../../components/PdfUtility.astro";
+---
+<PdfUtility
+  mode="compress-pdf-to-kb"
+  title="Compress PDF to KB Online - 100 KB, 200 KB, 500 KB or 1 MB"
+  pageTitle="Compress PDF to KB"
+  description="Reduce a PDF to 100 KB, 200 KB, 500 KB, 1 MB or any size an upload form allows. Processed locally in your browser, never uploaded."
+  details="Application portals often accept certificates, mark sheets and ID proofs only below a fixed size. Enter the limit and the tool does the rest: it first tries lossless compression, which keeps text and links exactly as they are. If that is not enough, it measures every page and turns the pages into images at the sharpest quality and resolution that still fit, so the result is at or below your limit."
+  instructions={["Choose an unencrypted PDF.", "Pick a common size (100 KB, 200 KB, 300 KB, 500 KB or 1 MB) or type the exact limit from your form.", "Select Compress PDF and wait while each page is processed in your browser.", "Check the final size and download the PDF."]}
+  faqs={[
+    { question: "Will the text stay selectable?", answer: "Only if lossless compression reaches your limit; the result tells you which method was used. Otherwise pages become images, so text can no longer be selected, searched or copied, and links and form fields are removed. That is fine for scanned certificates and documents you only need to upload." },
+    { question: "How small can a PDF get?", answer: "It depends on the number of pages and how detailed they are. A one-page scan usually fits in 100 KB; a 20-page document may need 1 MB or more to stay readable. If the limit is too small, the tool says so instead of producing an unreadable file. Splitting the PDF can help." },
+    { question: "Is 1 KB 1,000 or 1,024 bytes?", answer: "The tool uses 1,000 bytes, so a file under 200 KB by that measure is also under 200 KB on sites that count 1,024 bytes." },
+    { question: "Why does it take longer than Compress PDF?", answer: "To find the best quality that fits, every page is rendered once to measure it and once more to build the final file." },
+    { question: "Are files uploaded?", answer: "No. The PDF is read, rendered and rebuilt locally in your browser. It is never sent to our servers." }
+  ]}
+/>
