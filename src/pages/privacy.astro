@@ -3,6 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import { SITE_NAME } from "../config/site.js";
 
 const feedbackEnabled = Boolean(import.meta.env.PUBLIC_FEEDBACK_ENDPOINT);
+const eventAnalyticsEnabled = Boolean(import.meta.env.PUBLIC_UMAMI_WEBSITE_ID);
 const title = `Privacy Policy — ${SITE_NAME}`;
 const description = `Read how ${SITE_NAME} handles information, browser-based tool inputs, cookies, third-party services, and future changes.`;
 ---
@@ -41,6 +42,11 @@ const description = `Read how ${SITE_NAME} handles information, browser-based to
         <h2>Analytics</h2>
         <p>{SITE_NAME} uses Cloudflare Web Analytics to measure website visits and page views. Its beacon is loaded once through the shared site layout. Cloudflare processes the information needed to provide traffic reports; see <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer">Cloudflare’s privacy policy</a> for details about its data practices. {SITE_NAME} does not add analytics events that record the content of files or text entered into a tool.</p>
       </section>
+
+      {eventAnalyticsEnabled && <section>
+        <h2>Tool usage statistics</h2>
+        <p>To learn which tools are useful and which ones cause problems, we use Umami, a privacy-focused analytics service that does not use cookies. Besides anonymous page views, it records events such as “conversion started”, “conversion succeeded” or “conversion failed”, together with the tool name, the input and output format (for example PNG to JPG), the number of files, a rough size range (for example “1–10 MB”), how long processing took and a general error category. These events never include file names, file contents, text you enter or other personal information. Visitors whose browser sends a “Do Not Track” signal are not counted.</p>
+      </section>}
 
       {feedbackEnabled && <section>
         <h2>Tool feedback</h2>

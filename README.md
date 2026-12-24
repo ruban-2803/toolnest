@@ -43,7 +43,21 @@ No contact email is currently configured. To add one, set `CONTACT_EMAIL` in `sr
 ## Not-found page
 `src/pages/404.astro` builds `dist/404.html` (marked `noindex` and left out of the sitemap). Cloudflare only serves it for unknown URLs when the Worker's static-assets setting `not_found_handling` is `"404-page"`; otherwise visitors see Cloudflare's plain 404 response.
 
-Cloudflare Web Analytics is loaded once from the shared layout, in production builds only (`npm run build`), so `npm run dev` sessions are not counted. A separate, allowlisted event layer is disabled by default and never includes filenames, input text, file contents, exact file sizes, or personal data. To connect it to an already-loaded event provider, set `PUBLIC_ANALYTICS_PROVIDER` to `umami` or `custom`; the former calls the provider's `umami.track` API, and the latter calls `window.zeftoraAnalyticsProvider(name, properties)`. The default `none` setting only dispatches sanitized `zeftora:analytics` browser events and makes no external event-provider calls. The site does not load an additional analytics provider automatically. Advertising is not implemented. Update the privacy policy if additional services affect data practices.
+## Analytics
+
+**Page traffic:** Cloudflare Web Analytics is loaded once from the shared layout, in production builds only (`npm run build`), so `npm run dev` sessions are not counted. Its token lives in `src/config/site.js`.
+
+**Tool events (optional, off by default):** every tool reports events through `src/scripts/analytics.js`: `tool_opened`, `file_selected`, `conversion_started`, `conversion_success`, `conversion_failed`, `file_downloaded`, `batch_conversion_started`, `batch_conversion_completed`, `feedback_submitted`, plus the monitoring events `client_error`, `asset_load_failed` and `page_performance`. Properties are allowlisted: tool ID, input/output format, file count, a size range (`lt1mb`, `1-10mb`, `10-50mb`, `gt50mb`), duration, failure category and feedback vote. File names, file contents, entered text, exact sizes and personal data are never included, and a failing provider can never interrupt a conversion.
+
+Cloudflare Web Analytics cannot record custom events, so these events go nowhere until an event provider is configured. To use [Umami](https://umami.is) (cookieless; Umami Cloud has a free tier, or it can be self-hosted later, for example on a Raspberry Pi):
+
+1. Create a website in Umami for `toolnest.rubiksruban.workers.dev` and copy its **Website ID**.
+2. Create `.env` in the project root with `PUBLIC_UMAMI_WEBSITE_ID=<the id>`. For a self-hosted Umami, also set `PUBLIC_UMAMI_SCRIPT_URL=https://<your-umami>/script.js`.
+3. `npm run build` and deploy `dist/` as usual. The Umami script is added only to production builds, only counts the production hostname, respects Do Not Track, and the privacy policy automatically gains a "Tool usage statistics" section.
+
+Events fired before the Umami script finishes loading are queued for up to 10 seconds. `PUBLIC_ANALYTICS_PROVIDER=custom` instead calls `window.zeftoraAnalyticsProvider(name, properties)`. Every event is also dispatched in the page as a `zeftora:analytics` browser event.
+
+To watch events while testing, run `localStorage.setItem("zeftora-analytics-debug", "1")` in the browser console and reload; events are then logged to the console.
 
 ## Tool feedback
 
@@ -61,7 +75,6 @@ To prepare Google Search Console:
 3. In Search Console, open **Sitemaps**, enter `sitemap.xml`, and submit it.
 4. Use **URL Inspection** to check important tool pages, then choose **Request indexing** where appropriate. Search Console may take time to crawl or index pages; submission does not guarantee indexing or rankings.
 
-For privacy-conscious usage measurement, use Cloudflare Web Analytics page-level traffic reports. Do not send filenames, entered text, or file contents as event data.
 
 ## Adding or editing a tool
 

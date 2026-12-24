@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import "../styles/rebrand.css";
 import Icon from "../components/Icon.astro";
-import { CLOUDFLARE_BEACON_TOKEN, GOOGLE_SITE_VERIFICATION, SITE_LOGO, SITE_MARK, SITE_NAME, SITE_SOCIAL_IMAGE, SITE_TAGLINE } from "../config/site.js";
+import { CLOUDFLARE_BEACON_TOKEN, GOOGLE_SITE_VERIFICATION, SITE_LOGO, SITE_ORIGIN, SITE_MARK, SITE_NAME, SITE_SOCIAL_IMAGE, SITE_TAGLINE } from "../config/site.js";
 
 interface Props {
   title: string;
@@ -24,10 +24,20 @@ const toolId = applicationName ? requestedPath.split("/").filter(Boolean).at(-1)
 // The Cloudflare beacon is only added to production builds so local development
 // (npm run dev) never sends test visits to the production analytics dashboard.
 const loadCloudflareBeacon = import.meta.env.PROD;
-const analyticsProvider = import.meta.env.PUBLIC_ANALYTICS_PROVIDER ?? "none";
+// Optional event analytics (conversion success/failure etc.). Off unless configured:
+// set PUBLIC_UMAMI_WEBSITE_ID (and optionally PUBLIC_UMAMI_SCRIPT_URL) at build time.
+const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID ?? "";
+const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL || "https://cloud.umami.is/script.js";
+const analyticsProvider = import.meta.env.PUBLIC_ANALYTICS_PROVIDER || (umamiWebsiteId ? "umami" : "none");
 if (!["none", "umami", "custom"].includes(analyticsProvider)) {
   throw new Error("PUBLIC_ANALYTICS_PROVIDER must be none, umami, or custom.");
 }
+if (analyticsProvider === "umami" && !umamiWebsiteId) {
+  throw new Error("PUBLIC_ANALYTICS_PROVIDER=umami needs PUBLIC_UMAMI_WEBSITE_ID (from your Umami website settings).");
+}
+// Umami only records visits on the production hostname, never local builds.
+const loadUmami = import.meta.env.PROD && analyticsProvider === "umami";
+const productionHostname = new URL(SITE_ORIGIN).hostname;
 const breadcrumbName = pageName ?? title.replace(new RegExp(`\\s*[|—-]\\s*${SITE_NAME}\\s*$`, "i"), "").trim();
 const websiteSchema = {
   "@context": "https://schema.org",
@@ -105,6 +115,7 @@ if (applicationName) {
       <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CLOUDFLARE_BEACON_TOKEN })} is:inline></script>
       <!-- End Cloudflare Web Analytics -->
     </>}
+    {loadUmami && <script defer src={umamiScriptUrl} data-website-id={umamiWebsiteId} data-domains={productionHostname} data-do-not-track="true" is:inline></script>}
   </head>
   <body data-tool-id={toolId}>
     <header class="site-header">

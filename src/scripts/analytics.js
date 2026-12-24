@@ -74,6 +74,73 @@ export function getFailureCategory(error) {
   return "processing_error";
 }
 
+const MAX_PENDING_EVENTS = 50;
+const PROVIDER_WAIT_MS = 10_000;
+const pendingEvents = [];
+let flushTimer;
+
+function configuredProvider() {
+  return globalThis.document?.querySelector('meta[name="zeftora-analytics"]')?.dataset.provider ?? "none";
+}
+
+/** Returns the provider's send function, or undefined while it is still loading. */
+function providerSender(provider) {
+  if (provider === "umami" && typeof globalThis.umami?.track === "function") {
+    return (name, properties) => globalThis.umami.track(name, properties);
+  }
+  if (provider === "custom" && typeof globalThis.zeftoraAnalyticsProvider === "function") {
+    return (name, properties) => globalThis.zeftoraAnalyticsProvider(name, properties);
+  }
+  return undefined;
+}
+
+function send(sender, event) {
+  try {
+    const result = sender(event.name, event.properties);
+    if (result && typeof result.then === "function") {
+      Promise.resolve(result).catch((error) => {
+        console.warn("Analytics provider failed; the tool operation will continue.", error);
+      });
+    }
+  } catch (error) {
+    console.warn("Analytics provider failed; the tool operation will continue.", error);
+  }
+}
+
+/**
+ * Events fired before the provider's script has loaded (for example
+ * tool_opened during page start-up) wait briefly, then are sent in order.
+ * If the provider never loads (blocked by an ad blocker), they are dropped.
+ */
+function schedulePendingFlush(provider) {
+  if (flushTimer || typeof globalThis.setInterval !== "function") return;
+  const startedAt = Date.now();
+  flushTimer = globalThis.setInterval(() => {
+    const sender = providerSender(provider);
+    if (sender) {
+      for (const event of pendingEvents.splice(0)) send(sender, event);
+    }
+    if (sender || Date.now() - startedAt > PROVIDER_WAIT_MS) {
+      pendingEvents.length = 0;
+      globalThis.clearInterval(flushTimer);
+      flushTimer = undefined;
+    }
+  }, 250);
+}
+
+function debugEnabled() {
+  try {
+    return globalThis.localStorage?.getItem("zeftora-analytics-debug") === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Records a tool event. Only allowlisted, non-identifying properties are kept
+ * (see sanitizeAnalyticsProperties). Never throws: a failing or missing
+ * analytics provider must not interrupt a conversion.
+ */
 export function trackEvent(name, properties = {}) {
   if (!EVENT_NAMES.has(name)) return false;
   const safeProperties = sanitizeAnalyticsProperties(properties);
@@ -83,25 +150,19 @@ export function trackEvent(name, properties = {}) {
     if (typeof globalThis.window?.dispatchEvent === "function" && typeof globalThis.CustomEvent === "function") {
       globalThis.window.dispatchEvent(new CustomEvent("zeftora:analytics", { detail: event }));
     }
+    if (debugEnabled()) console.info("[analytics]", name, safeProperties);
   } catch (error) {
     console.warn("Analytics event listener failed.", error);
   }
 
-  const provider = globalThis.document?.querySelector('meta[name="zeftora-analytics"]')?.dataset.provider ?? "none";
-  try {
-    let result;
-    if (provider === "umami" && typeof globalThis.umami?.track === "function") {
-      result = globalThis.umami.track(name, safeProperties);
-    } else if (provider === "custom" && typeof globalThis.zeftoraAnalyticsProvider === "function") {
-      result = globalThis.zeftoraAnalyticsProvider(name, safeProperties);
-    }
-    if (result && typeof result.then === "function") {
-      Promise.resolve(result).catch((error) => {
-        console.warn("Analytics provider failed; the tool operation will continue.", error);
-      });
-    }
-  } catch (error) {
-    console.warn("Analytics provider failed; the tool operation will continue.", error);
+  const provider = configuredProvider();
+  if (provider === "none") return true;
+  const sender = providerSender(provider);
+  if (sender) {
+    send(sender, event);
+  } else if (pendingEvents.length < MAX_PENDING_EVENTS) {
+    pendingEvents.push(event);
+    schedulePendingFlush(provider);
   }
   return true;
 }
