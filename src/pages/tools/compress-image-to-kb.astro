@@ -1,0 +1,19 @@
+---
+import ImageOptimizer from "../../components/ImageOptimizer.astro";
+---
+<ImageOptimizer
+  mode="compress-to-size"
+  title="Compress Image to KB Online - 20 KB, 50 KB, 100 KB or Any Size"
+  pageTitle="Compress Image to KB"
+  description="Reduce a JPG, PNG or WEBP image to 20 KB, 50 KB, 100 KB or any size you need, for application forms and upload limits. Processed locally in your browser."
+  details="Many application, exam, scholarship and government portals only accept a photo or signature below a fixed size such as 20 KB or 50 KB. Enter the limit and this tool finds the best quality that fits: it lowers JPG or WEBP quality first and only reduces the dimensions when quality alone is not enough. The result is always at or below the size you chose."
+  instructions={["Choose one JPG, PNG or WEBP image up to 20 MB, or up to 10 images at once.", "Pick a common size (20, 50, 100, 200 or 500 KB) or type the exact limit from your form.", "Select Compress image, check the final size and dimensions, and download the result individually or as a ZIP."]}
+  faqs={[
+    { question: "Will my photo look worse?", answer: "The tool keeps the highest quality that fits your limit. Small limits like 20 KB need stronger compression, so fine detail can soften; signatures and passport-style photos usually stay clear." },
+    { question: "Why did the width and height change?", answer: "Large phone photos cannot reach small limits through quality alone without becoming blotchy, so the tool scales them down until they fit. The new dimensions are shown with the result." },
+    { question: "My form also needs exact dimensions. What should I do?", answer: "First set the required width and height with the Resize Image tool, then compress that image here. The dimensions stay the same whenever quality alone is enough." },
+    { question: "Is 1 KB 1,000 or 1,024 bytes?", answer: "Sites differ, so the tool uses 1,000 bytes. A file under 50 KB by that measure is also under 50 KB on sites that count 1,024 bytes." },
+    { question: "Why is the result a JPG?", answer: "JPG is accepted by almost every upload form. WEBP is available and is often smaller, but some forms reject it. PNG cannot be compressed to a target size because it is lossless." },
+    { question: "Does this upload my image?", answer: "No. The image is compressed locally in your browser and never leaves your device." }
+  ]}
+/>

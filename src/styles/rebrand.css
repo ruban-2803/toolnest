@@ -2508,3 +2508,26 @@ textarea:focus-visible {
 .pdf-faq summary {
   font-size: 14px;
 }
+
+/* Compress image to a target size */
+.target-size-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.target-size-presets .format-button {
+  min-height: 36px;
+  font-size: 12px;
+}
+
+.target-size-presets .format-button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  color: var(--primary);
+}
+
+.target-size-field .pdf-hint {
+  margin: 10px 0 0;
+}

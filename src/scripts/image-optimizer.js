@@ -1,8 +1,9 @@
-// Resize Image and Compress Image. One image or a batch of up to 10; every
-// image is decoded and re-encoded locally with the browser's canvas.
+// Resize Image, Compress Image and Compress Image to KB. One image or a batch of
+// up to 10; every image is decoded and re-encoded locally with the browser's canvas.
 import { getFailureCategory, getFileSizeRange, trackEvent } from "./analytics.js";
 import { computeResizeDimensions, IMAGE_LIMITS } from "./image-sizing.js";
 import { createZip, uniqueFilename } from "./zip-download.js";
+import { compressToTarget, parseTargetKB, TARGET_SIZE_LIMITS } from "./target-size.js";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -75,40 +76,65 @@ async function processImage(file, settings) {
     if (bitmap.width * bitmap.height > IMAGE_LIMITS.maxPixels) {
       throw new Error("This image exceeds the 24-megapixel processing limit.");
     }
-    const { width, height } = settings.mode === "resize-image"
-      ? computeResizeDimensions(bitmap.width, bitmap.height, settings.width, settings.height, settings.keepRatio)
-      : { width: bitmap.width, height: bitmap.height };
     const type = settings.mode === "resize-image" ? fileType(file) : settings.outputType;
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Your browser could not create an image canvas.");
-    if (type === "image/jpeg") {
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, width, height);
+    let drawnSize = "";
+    const encode = async (width, height, quality) => {
+      // Redraw only when the size changes; quality-only retries reuse the drawn canvas.
+      if (drawnSize !== `${width}x${height}`) {
+        drawnSize = `${width}x${height}`;
+        canvas.width = width;
+        canvas.height = height;
+        if (type === "image/jpeg") {
+          context.fillStyle = "#fff";
+          context.fillRect(0, 0, width, height);
+        }
+        context.imageSmoothingQuality = "high";
+        context.drawImage(bitmap, 0, 0, width, height);
+      }
+      const blob = await encodeCanvas(canvas, type, quality);
+      if (blob.type !== type) throw new Error(`Your browser does not support ${imageFormat(type).toUpperCase()} output.`);
+      return blob;
+    };
+    let result;
+    try {
+      if (settings.mode === "compress-to-size") {
+        const found = await compressToTarget(encode, { width: bitmap.width, height: bitmap.height, targetBytes: settings.targetKB * 1000 });
+        result = { blob: found.output, width: found.width, height: found.height, resized: found.resized };
+      } else {
+        const { width, height } = settings.mode === "resize-image"
+          ? computeResizeDimensions(bitmap.width, bitmap.height, settings.width, settings.height, settings.keepRatio)
+          : { width: bitmap.width, height: bitmap.height };
+        result = { blob: await encode(width, height, settings.quality), width, height, resized: false };
+      }
+    } finally {
+      canvas.width = 1;
+      canvas.height = 1;
     }
-    context.imageSmoothingQuality = "high";
-    context.drawImage(bitmap, 0, 0, width, height);
-    const blob = await encodeCanvas(canvas, type, settings.quality);
-    canvas.width = 1;
-    canvas.height = 1;
-    if (blob.type !== type) throw new Error(`Your browser does not support ${imageFormat(type).toUpperCase()} output.`);
     const extension = imageFormat(type);
     const base = file.name.replace(/\.[^.]+$/u, "").replace(/[<>:"/\\|?*\u0000-\u001f]/gu, "_").trim() || "image";
+    const suffix = settings.mode === "resize-image" ? "resized" : settings.mode === "compress-to-size" ? `${settings.targetKB}kb` : "compressed";
     return {
-      blob,
-      width,
-      height,
+      ...result,
       type,
-      filename: `${base}-${settings.mode === "resize-image" ? "resized" : "compressed"}.${extension}`
+      sourceWidth: bitmap.width,
+      sourceHeight: bitmap.height,
+      filename: `${base}-${suffix}.${extension}`
     };
   } finally {
     bitmap?.close();
   }
 }
 
-function describeResult(file, result, mode) {
+function describeResult(file, result, mode, targetKB) {
+  if (mode === "compress-to-size") {
+    const dimensions = result.resized
+      ? `${result.width} × ${result.height} (reduced from ${result.sourceWidth} × ${result.sourceHeight} to fit)`
+      : `${result.width} × ${result.height}`;
+    return `${imageFormat(result.type).toUpperCase()} · ${dimensions} · ${formatKB(file.size)} → ${formatKB(result.blob.size)}, within ${targetKB} KB`;
+  }
   const sizeNote = result.blob.size < file.size
     ? `${Math.round((1 - result.blob.size / file.size) * 100)}% smaller`
     : "not smaller than the original";
@@ -134,14 +160,20 @@ function installOptimizer(card) {
   const zipButton = card.querySelector("[data-zip-prepare]");
   const zipDownload = card.querySelector("[data-zip-download]");
   const results = card.querySelector("[data-batch-results]");
+  const targetInput = card.querySelector("[data-target-kb]");
+  const presetButtons = [...card.querySelectorAll("[data-target-preset]")];
+  const defaultFormat = outputFormat?.value;
+  const defaultTarget = targetInput?.value;
+  const usesOutputFormat = mode === "compress-image" || mode === "compress-to-size";
   const processLabel = processButton.textContent;
   let originalRatio = 1;
   let busy = false;
   let outputs = [];
   let runId = 0;
+  let lastTargetKB;
 
   const toolId = () => document.body.dataset.toolId;
-  const outputFormatFor = (file) => mode === "compress-image" ? imageFormat(outputFormat.value) : imageFormat(file ? fileType(file) : "");
+  const outputFormatFor = (file) => usesOutputFormat ? imageFormat(outputFormat.value) : imageFormat(file ? fileType(file) : "");
 
   function clearOutputs() {
     runId += 1;
@@ -201,6 +233,8 @@ function installOptimizer(card) {
           ? "Images ready. Enter the maximum width and height for all images."
           : "Image ready. Enter the output dimensions.");
       }, { once: true });
+    } else if (mode === "compress-to-size") {
+      setStatus(status, selected.length > 1 ? `${selected.length} images ready. Choose the maximum file size.` : "Image ready. Choose the maximum file size.");
     } else {
       setStatus(status, selected.length > 1 ? `${selected.length} images ready. Choose an output format and quality.` : "Image ready. Choose an output format and quality.");
     }
@@ -219,6 +253,18 @@ function installOptimizer(card) {
       }
     });
     keepRatio.addEventListener("change", updateBatchNote);
+  } else if (mode === "compress-to-size") {
+    const syncPresets = () => {
+      for (const button of presetButtons) button.setAttribute("aria-pressed", String(button.dataset.targetPreset === targetInput.value));
+    };
+    for (const button of presetButtons) {
+      button.addEventListener("click", () => { targetInput.value = button.dataset.targetPreset; syncPresets(); });
+    }
+    targetInput.addEventListener("input", syncPresets);
+    // Links such as /tools/compress-image-to-kb/?kb=20 preselect a size.
+    const requested = Number(new URLSearchParams(location.search).get("kb"));
+    if (requested >= TARGET_SIZE_LIMITS.minKB && requested <= TARGET_SIZE_LIMITS.maxKB) targetInput.value = String(Math.round(requested));
+    syncPresets();
   } else {
     quality.addEventListener("input", () => { qualityLabel.textContent = `${quality.value}%`; });
   }
@@ -259,8 +305,20 @@ function installOptimizer(card) {
       return;
     }
 
+    let targetKB;
+    if (mode === "compress-to-size") {
+      try {
+        targetKB = parseTargetKB(targetInput.value);
+      } catch (error) {
+        setStatus(status, error.message, "error");
+        targetInput.focus();
+        return;
+      }
+    }
+    lastTargetKB = targetKB;
     const settings = {
       mode,
+      targetKB,
       width: Number(widthInput?.value),
       height: Number(heightInput?.value),
       keepRatio: Boolean(keepRatio?.checked),
@@ -280,7 +338,7 @@ function installOptimizer(card) {
       results.hidden = false;
       trackEvent("batch_conversion_started", {
         toolId: toolId(),
-        outputFormat: mode === "compress-image" ? imageFormat(settings.outputType) : undefined,
+        outputFormat: usesOutputFormat ? imageFormat(settings.outputType) : undefined,
         fileCount: selected.length
       });
     }
@@ -301,10 +359,10 @@ function installOptimizer(card) {
         const result = await processImage(file, settings);
         result.filename = uniqueFilename(result.filename, usedNames);
         outputs.push(result);
-        if (isBatch) addResultRow(file.name, describeResult(file, result, mode), result);
+        if (isBatch) addResultRow(file.name, describeResult(file, result, mode, targetKB), result);
         else {
           setDownload(download, result.blob, result.filename);
-          setStatus(status, `Done: ${describeResult(file, result, mode)}.`, "success");
+          setStatus(status, `Done: ${describeResult(file, result, mode, targetKB)}.`, "success");
         }
         trackEvent("conversion_success", { ...eventBase, durationMs: performance.now() - startedAt });
       } catch (error) {
@@ -320,7 +378,7 @@ function installOptimizer(card) {
       if (zipButton) zipButton.hidden = outputs.length < 2;
       trackEvent("batch_conversion_completed", {
         toolId: toolId(),
-        outputFormat: mode === "compress-image" ? imageFormat(settings.outputType) : undefined,
+        outputFormat: usesOutputFormat ? imageFormat(settings.outputType) : undefined,
         fileCount: selected.length,
         successCount: outputs.length,
         failureCount: failures
@@ -341,7 +399,7 @@ function installOptimizer(card) {
     try {
       const archive = await createZip(outputs);
       if (currentRun !== runId) return;
-      setDownload(zipDownload, archive, mode === "resize-image" ? "resized-images.zip" : "compressed-images.zip");
+      setDownload(zipDownload, archive, mode === "resize-image" ? "resized-images.zip" : mode === "compress-to-size" ? `images-under-${lastTargetKB}kb.zip` : "compressed-images.zip");
       zipButton.hidden = true;
       setStatus(status, "ZIP is ready. Select Download ZIP to save all images.", "success");
     } catch (error) {
@@ -357,7 +415,11 @@ function installOptimizer(card) {
     input.value = "";
     input.dispatchEvent(new Event("change", { bubbles: true }));
     if (keepRatio) keepRatio.checked = true;
-    if (outputFormat) outputFormat.value = "image/webp";
+    if (outputFormat) outputFormat.value = defaultFormat;
+    if (targetInput) {
+      targetInput.value = defaultTarget;
+      targetInput.dispatchEvent(new Event("input"));
+    }
     if (quality) {
       quality.value = "80";
       qualityLabel.textContent = "80%";

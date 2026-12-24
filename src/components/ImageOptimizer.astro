@@ -4,6 +4,7 @@ import Icon from "./Icon.astro";
 import ToolFeedback from "./ToolFeedback.astro";
 import RelatedTools from "./RelatedTools.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
+import { TARGET_SIZE_LIMITS, TARGET_SIZE_PRESETS_KB } from "../scripts/target-size.js";
 
 interface FAQ {
   question: string;
@@ -11,7 +12,9 @@ interface FAQ {
 }
 
 interface Props {
-  mode: "resize-image" | "compress-image";
+  mode: "resize-image" | "compress-image" | "compress-to-size";
+  /** Initial target for compress-to-size, in KB. */
+  defaultTargetKB?: number;
   title: string;
   pageTitle: string;
   description: string;
@@ -20,8 +23,9 @@ interface Props {
   faqs: FAQ[];
 }
 
-const { mode, title, pageTitle, description, details, instructions, faqs } = Astro.props;
+const { mode, title, pageTitle, description, details, instructions, faqs, defaultTargetKB = 50 } = Astro.props;
 const isResize = mode === "resize-image";
+const isTargetSize = mode === "compress-to-size";
 ---
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page">
@@ -46,6 +50,16 @@ const isResize = mode === "resize-image";
         <div><label class="field-label" for={`${mode}-height`}>Height (pixels)</label><input class="pdf-text-input" id={`${mode}-height`} data-height type="number" min="1" max="12000" inputmode="numeric" /></div>
         <label class="image-checkbox"><input data-keep-ratio type="checkbox" checked /> Keep aspect ratio</label>
         <p class="pdf-hint image-batch-note" data-batch-note hidden>With several images, each one is scaled to fit inside these dimensions without being stretched.</p>
+      </div> : isTargetSize ? <div class="image-options">
+        <div class="target-size-field">
+          <label class="field-label" for={`${mode}-target`}>Maximum file size (KB)</label>
+          <input class="pdf-text-input" id={`${mode}-target`} data-target-kb type="number" min={TARGET_SIZE_LIMITS.minKB} max={TARGET_SIZE_LIMITS.maxKB} step="1" value={defaultTargetKB} inputmode="numeric" aria-describedby={`${mode}-target-hint`} />
+          <div class="target-size-presets" role="group" aria-label="Common sizes">
+            {TARGET_SIZE_PRESETS_KB.map((kb) => <button class="format-button" type="button" data-target-preset={kb} aria-pressed={String(kb === defaultTargetKB)}>{kb} KB</button>)}
+          </div>
+          <p class="pdf-hint" id={`${mode}-target-hint`}>The result will always be at or below this size.</p>
+        </div>
+        <div><label class="field-label" for={`${mode}-format`}>Output format</label><select class="pdf-text-input" id={`${mode}-format`} data-output-format><option value="image/jpeg">JPG (accepted by most forms)</option><option value="image/webp">WEBP (smaller, less widely accepted)</option></select></div>
       </div> : <div class="image-options">
         <div><label class="field-label" for={`${mode}-format`}>Output format</label><select class="pdf-text-input" id={`${mode}-format`} data-output-format><option value="image/webp">WEBP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></div>
         <div><label class="field-label" for={`${mode}-quality`}>Quality: <span data-quality-label>80%</span></label><input id={`${mode}-quality`} data-quality type="range" min="10" max="100" value="80" /></div>

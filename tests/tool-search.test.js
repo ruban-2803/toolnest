@@ -27,3 +27,12 @@ test("blank queries match everything and stop-word-only queries still filter", (
   assert.ok(matchesQuery(wordCounter, ""));
   assert.deepEqual(tokenizeQuery("to"), ["to"]);
 });
+
+test("search ignores sizes so any KB value finds the target-size tool", () => {
+  const toKb = "TARGET SIZE Compress Image to KB Shrink a photo to 20 KB, 50 KB or any size. kb 20kb 50kb reduce size form photo signature";
+  assert.ok(matchesQuery(toKb, "compress image to 300 kb"));
+  assert.ok(matchesQuery(toKb, "photo 15kb"));
+  assert.ok(matchesQuery(toKb, "signature 20KB"));
+  assert.ok(!matchesQuery(wordCounter, "50 kb"));
+  assert.deepEqual(tokenizeQuery("50kb"), ["kb"]);
+});

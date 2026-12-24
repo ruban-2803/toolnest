@@ -25,6 +25,7 @@ function normalizeWord(word) {
 export function normalizeSearchText(text) {
   return String(text ?? "")
     .toLocaleLowerCase()
+    .replace(/(\p{N})(\p{L})/gu, "$1 $2") // "50kb" → "50 kb"
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
     .map(normalizeWord)
@@ -34,7 +35,8 @@ export function normalizeSearchText(text) {
 /** Returns the meaningful query words, or an empty array for a blank query. */
 export function tokenizeQuery(query) {
   const words = normalizeSearchText(query).split(" ").filter(Boolean);
-  const meaningful = words.filter((word) => !STOP_WORDS.has(word));
+  // Bare numbers ("compress image to 300 kb") describe a setting, not a tool, so they don't filter.
+  const meaningful = words.filter((word) => !STOP_WORDS.has(word) && !/^\p{N}+$/u.test(word));
   // A query made only of stop words ("to") still filters by those words.
   return meaningful.length ? meaningful : words;
 }

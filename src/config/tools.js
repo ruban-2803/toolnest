@@ -65,8 +65,9 @@ export const TOOLS = [
   { id: "png-to-webp", category: "image-tools", name: "PNG to WEBP", format: "PNG TO WEBP", summary: "Convert PNG images to WEBP while keeping transparency.", terms: "batch", related: ["jpg-to-webp", "webp-to-jpg", "png-to-jpg", "compress-image"] },
   { id: "jpg-to-webp", category: "image-tools", name: "JPG to WEBP", format: "JPG TO WEBP", summary: "Create a WEBP image from JPG or JPEG.", terms: "jpeg batch", related: ["png-to-webp", "webp-to-jpg", "jpg-to-png", "compress-image"] },
   { id: "webp-to-jpg", category: "image-tools", name: "WEBP to JPG", format: "WEBP TO JPG", summary: "Convert WEBP images to widely compatible JPG.", terms: "jpeg batch", related: ["jpg-to-webp", "png-to-jpg", "png-to-webp", "compress-image"] },
-  { id: "resize-image", category: "image-tools", name: "Resize Image", format: "IMAGE DIMENSIONS", summary: "Set image dimensions while keeping its proportions.", terms: "scale width height pixel dimensions smaller", related: ["compress-image", "png-to-jpg", "jpg-to-webp", "image-to-pdf"] },
-  { id: "compress-image", category: "image-tools", name: "Compress Image", format: "IMAGE OPTIMIZATION", summary: "Reduce image file size with adjustable output quality.", terms: "optimize shrink reduce size jpg jpeg png webp smaller", related: ["resize-image", "png-to-webp", "webp-to-jpg", "compress-pdf"] },
+  { id: "resize-image", category: "image-tools", name: "Resize Image", format: "IMAGE DIMENSIONS", summary: "Set image dimensions while keeping its proportions.", terms: "scale width height pixel dimensions smaller", related: ["compress-image", "compress-image-to-kb", "png-to-jpg", "image-to-pdf"] },
+  { id: "compress-image", category: "image-tools", name: "Compress Image", format: "IMAGE OPTIMIZATION", summary: "Reduce image file size with adjustable output quality.", terms: "optimize shrink reduce size jpg jpeg png webp smaller", related: ["compress-image-to-kb", "resize-image", "png-to-webp", "compress-pdf"] },
+  { id: "compress-image-to-kb", category: "image-tools", name: "Compress Image to KB", format: "TARGET SIZE", summary: "Shrink a photo to 20 KB, 50 KB or any size a form requires.", terms: "kb 20kb 50kb 100kb 200kb reduce size under below limit form exam application upload photo signature passport jpg jpeg png webp smaller", related: ["compress-image", "resize-image", "image-to-pdf", "compress-pdf"] },
 
   // Data
   { id: "csv-to-json", category: "data-tools", name: "CSV to JSON", format: "CSV TO JSON", summary: "Turn CSV rows into JSON objects.", terms: "spreadsheet table excel data", related: ["json-to-csv", "json-to-yaml", "yaml-to-json", "json-formatter"] },
@@ -83,7 +84,7 @@ export const TOOLS = [
 ];
 
 /** Tools promoted in the homepage hero, footer and 404 page, in order. */
-export const POPULAR_TOOL_IDS = ["merge-pdf", "compress-pdf", "image-to-pdf", "pdf-to-jpg", "compress-image", "resize-image", "png-to-jpg", "word-counter"];
+export const POPULAR_TOOL_IDS = ["merge-pdf", "compress-pdf", "image-to-pdf", "pdf-to-jpg", "compress-image", "compress-image-to-kb", "resize-image", "png-to-jpg", "word-counter"];
 
 const toolsById = new Map(TOOLS.map((tool) => [tool.id, tool]));
 
