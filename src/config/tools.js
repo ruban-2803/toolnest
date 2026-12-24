@@ -82,6 +82,9 @@ export const TOOLS = [
   { id: "json-formatter", category: "text-tools", name: "JSON Formatter", format: "{ }", summary: "Format, minify and validate JSON data.", terms: "developer pretty print validate minify beautify", related: ["json-to-csv", "json-to-yaml", "json-to-xml", "text-formatter"] }
 ];
 
+/** Tools promoted in the homepage hero, footer and 404 page, in order. */
+export const POPULAR_TOOL_IDS = ["merge-pdf", "compress-pdf", "image-to-pdf", "pdf-to-jpg", "compress-image", "resize-image", "png-to-jpg", "word-counter"];
+
 const toolsById = new Map(TOOLS.map((tool) => [tool.id, tool]));
 
 export function toolHref(id) {
@@ -115,4 +118,9 @@ export function getRelatedLinks(id) {
 export function getSearchText(tool) {
   const category = getCategory(tool.category);
   return `${tool.format} ${tool.name} ${tool.summary} ${tool.terms} ${category?.label ?? ""}`;
+}
+
+/** Popular tools as full registry entries. */
+export function getPopularTools(limit = POPULAR_TOOL_IDS.length) {
+  return POPULAR_TOOL_IDS.slice(0, limit).map((id) => toolsById.get(id)).filter(Boolean);
 }

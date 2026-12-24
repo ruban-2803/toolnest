@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import "../styles/rebrand.css";
 import Icon from "../components/Icon.astro";
+import { getPopularTools, toolHref } from "../config/tools.js";
 import { CLOUDFLARE_BEACON_TOKEN, GOOGLE_SITE_VERIFICATION, SITE_LOGO, SITE_ORIGIN, SITE_MARK, SITE_NAME, SITE_SOCIAL_IMAGE, SITE_TAGLINE } from "../config/site.js";
 
 interface Props {
@@ -39,14 +40,19 @@ if (analyticsProvider === "umami" && !umamiWebsiteId) {
 const loadUmami = import.meta.env.PROD && analyticsProvider === "umami";
 const productionHostname = new URL(SITE_ORIGIN).hostname;
 const breadcrumbName = pageName ?? title.replace(new RegExp(`\\s*[|—-]\\s*${SITE_NAME}\\s*$`, "i"), "").trim();
+const homeUrl = new URL("/", Astro.site).href;
+const organization = { "@type": "Organization", name: SITE_NAME, url: homeUrl, logo: new URL(SITE_LOGO, Astro.site).href };
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: SITE_NAME,
-  url: new URL("/", Astro.site).href,
+  url: homeUrl,
+  description: SITE_TAGLINE,
   image: socialImage,
-  inLanguage: "en"
+  inLanguage: "en",
+  publisher: organization
 };
+const footerTools = getPopularTools();
 const pageSchemas = canonicalPath === "/" || noindex ? [] : [{
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -61,9 +67,13 @@ if (applicationName) {
     "@type": "WebApplication",
     name: applicationName,
     url: canonicalUrl,
+    description,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
-    browserRequirements: "A modern browser with JavaScript enabled"
+    browserRequirements: "A modern browser with JavaScript enabled",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    publisher: organization
   });
 }
 ---
@@ -161,6 +171,10 @@ if (applicationName) {
         <a href="/about/">About</a>
         <a href="/privacy/">Privacy Policy</a>
         <a href="/contact/">Contact</a>
+      </nav>
+      <nav class="footer-popular" aria-label="Popular tools">
+        <span>Popular tools</span>
+        {footerTools.map((tool) => <a href={toolHref(tool.id)}>{tool.name}</a>)}
       </nav>
       <small>© {new Date().getFullYear()} {SITE_NAME}. Made to be useful.</small>
     </footer>

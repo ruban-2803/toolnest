@@ -7,6 +7,11 @@ export const SITE_ORIGIN = "https://toolnest.rubiksruban.workers.dev";
 export const SITE_LOGO = "/favicon.svg";
 /** Letter shown in the round brand mark in the header and footer. */
 export const SITE_MARK = SITE_NAME.charAt(0).toUpperCase();
+/**
+ * 1200×630 image shown when a page is shared on social media or chat apps.
+ * The picture itself contains the brand name: after a rebrand, export a new
+ * PNG (the editable source is public/og/zeftora-social.svg) and update this path.
+ */
 export const SITE_SOCIAL_IMAGE = "/og/zeftora-social.png";
 export const SITE_TAGLINE = "Free PDF, image and data tools that run in your browser.";
 

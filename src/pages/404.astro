@@ -3,12 +3,9 @@ import Icon from "../components/Icon.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { SITE_NAME } from "../config/site.js";
 
-import { getTool, toolHref } from "../config/tools.js";
+import { getPopularTools, toolHref } from "../config/tools.js";
 
-const popular = ["merge-pdf", "compress-pdf", "image-to-pdf", "png-to-jpg", "compress-image", "word-counter"]
-  .map((id) => getTool(id))
-  .filter((tool) => tool !== undefined)
-  .map((tool) => ({ href: toolHref(tool.id), label: tool.name }));
+const popular = getPopularTools(6).map((tool) => ({ href: toolHref(tool.id), label: tool.name }));
 ---
 <SiteLayout title={`Page not found — ${SITE_NAME}`} description="The page you were looking for could not be found. Browse free PDF, image, data and text tools instead." noindex>
   <main class="content-page not-found-page">
