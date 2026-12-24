@@ -1,0 +1,19 @@
+---
+// "Related tools" list for a tool page, read from the tool registry.
+import { getCategory, getRelatedLinks, getTool } from "../config/tools.js";
+
+interface Props {
+  heading?: string;
+}
+
+const { heading = "Related tools" } = Astro.props;
+const toolId = Astro.url.pathname.split("/").filter(Boolean).at(-1) ?? "";
+const tool = getTool(toolId);
+const links = getRelatedLinks(toolId);
+const category = tool ? getCategory(tool.category) : undefined;
+---
+{links.length > 0 && <>
+  <h2>{heading}</h2>
+  <ul class="pdf-related">{links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+</>}
+{category && <a class="inline-link" href={`/#${category.id}`}>{category.allLabel}</a>}

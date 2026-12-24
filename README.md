@@ -59,6 +59,12 @@ To prepare Google Search Console:
 
 For privacy-conscious usage measurement, use Cloudflare Web Analytics page-level traffic reports. Do not send filenames, entered text, or file contents as event data.
 
+## Adding or editing a tool
+
+`src/config/tools.js` is the tool registry. Each entry holds the tool's ID (its URL slug), category, card text, search keywords and related tools. The homepage cards, homepage search, every page's "Related tools" list and the 404 page read from it. To add a tool, add a registry entry and create `src/pages/tools/<id>.astro`; `npm test` fails if the two get out of sync.
+
+Page titles on tool pages are written without the brand name; the shared layout appends ` | <SITE_NAME>` automatically.
+
 ## Project structure
 
 `src/layouts/SiteLayout.astro` provides shared navigation, theme controls, metadata, analytics, and the footer. Public routes live under `src/pages/`; dedicated tools use `/tools/<tool-name>/`. Reusable interfaces are in `src/components/`, browser-side processing is in `src/scripts/`, and shared design tokens and styles are in `src/styles/`.

@@ -1,6 +1,6 @@
 ---
 import FileConverter from "../../components/FileConverter.astro";
-const title = "PNG to WEBP Converter Online - Free Image Converter | Zeftora";
+const title = "PNG to WEBP Converter Online - Free Image Converter";
 const description = "Convert PNG images to WEBP in your browser. Keep transparent areas in the output and download the converted image without uploading the original.";
 ---
 <FileConverter
@@ -16,12 +16,6 @@ const description = "Convert PNG images to WEBP in your browser. Keep transparen
   faqs={[
     { question: "Does WEBP support transparency?", answer: "Yes. WEBP supports transparent pixels, and this browser-based conversion preserves the PNG's alpha channel when WEBP encoding is supported." },
     { question: "Will the converted image look exactly the same?", answer: "WEBP encoding can change image data. Compare the downloaded result with the original if exact pixel-level preservation matters." },
-    { question: "Is the PNG sent to a server?", answer: "No. The image is converted locally in your browser and is not uploaded to Zeftora." }
-  ]}
-  relatedTools={[
-    { href: "/tools/png-to-jpg/", label: "PNG to JPG" },
-    { href: "/tools/jpg-to-png/", label: "JPG to PNG" },
-    { href: "/tools/jpg-to-webp/", label: "JPG to WEBP" },
-    { href: "/tools/webp-to-jpg/", label: "WEBP to JPG" }
+    { question: "Is the PNG sent to a server?", answer: "No. The image is converted locally in your browser and is not uploaded to our servers." }
   ]}
 />

@@ -1,6 +1,7 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import ToolFeedback from "./ToolFeedback.astro";
+import RelatedTools from "./RelatedTools.astro";
 
 interface FAQ {
   question: string;
@@ -37,26 +38,6 @@ const otherDirection = format === "json-to-yaml" ? { href: "/tools/yaml-to-json/
   : format === "yaml-to-json" ? { href: "/tools/json-to-yaml/", label: "JSON to YAML" }
     : format === "json-to-xml" ? { href: "/tools/xml-to-json/", label: "XML to JSON" }
       : { href: "/tools/json-to-xml/", label: "JSON to XML" };
-const relatedTools = format.includes("yaml")
-  ? [
-      { href: "/tools/json-to-yaml/", label: "JSON to YAML" },
-      { href: "/tools/yaml-to-json/", label: "YAML to JSON" },
-      { href: "/tools/json-to-xml/", label: "JSON to XML" },
-      { href: "/tools/xml-to-json/", label: "XML to JSON" }
-    ]
-  : format === "json-to-xml"
-    ? [
-        { href: "/tools/xml-to-json/", label: "XML to JSON" },
-        { href: "/tools/json-to-yaml/", label: "JSON to YAML" },
-        { href: "/tools/yaml-to-json/", label: "YAML to JSON" },
-        { href: "/tools/json-formatter/", label: "JSON Formatter" }
-      ]
-    : [
-        { href: "/tools/json-to-xml/", label: "JSON to XML" },
-        { href: "/tools/json-to-yaml/", label: "JSON to YAML" },
-        { href: "/tools/yaml-to-json/", label: "YAML to JSON" },
-        { href: "/tools/json-formatter/", label: "JSON Formatter" }
-      ];
 ---
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page data-converter-page">
@@ -110,9 +91,7 @@ const relatedTools = format.includes("yaml")
       </div>
       <h2>Frequently asked questions</h2>
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
-      <h2>Related tools</h2>
-      <ul class="pdf-related">{relatedTools.map((tool) => <li><a href={tool.href}>{tool.label}</a></li>)}</ul>
-      <a class="inline-link" href="/#data-tools">Explore all data converters</a>
+      <RelatedTools />
     </article>
   </main>
 </SiteLayout>

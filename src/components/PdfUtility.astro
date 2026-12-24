@@ -2,6 +2,7 @@
 import Icon from "./Icon.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import ToolFeedback from "./ToolFeedback.astro";
+import RelatedTools from "./RelatedTools.astro";
 
 interface FAQ {
   question: string;
@@ -16,10 +17,9 @@ interface Props {
   details: string;
   instructions: string[];
   faqs: FAQ[];
-  related: { href: string; label: string }[];
 }
 
-const { mode, title, pageTitle, description, details, instructions, faqs, related } = Astro.props;
+const { mode, title, pageTitle, description, details, instructions, faqs } = Astro.props;
 const isRasterizer = mode === "pdf-to-jpg";
 ---
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
@@ -60,8 +60,7 @@ const isRasterizer = mode === "pdf-to-jpg";
       <p>Unencrypted PDF files up to 50 MB. PDF-to-JPG conversion supports up to 20 pages per run to keep browser memory use manageable. Image quality and page complexity affect processing time and output size.</p>
       <h2>Frequently asked questions</h2>
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
-      <h2>Related tools</h2>
-      <ul class="pdf-related">{related.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+      <RelatedTools />
     </article>
   </main>
 </SiteLayout>

@@ -2,6 +2,7 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import TextTool from "./TextTool.astro";
 import ToolFeedback from "./ToolFeedback.astro";
+import RelatedTools from "./RelatedTools.astro";
 
 interface FAQ {
   question: string;
@@ -15,10 +16,9 @@ interface Props {
   description: string;
   instructions: string[];
   faqs: FAQ[];
-  related: { href: string; label: string }[];
 }
 
-const { tool, title, pageTitle, description, instructions, faqs, related } = Astro.props;
+const { tool, title, pageTitle, description, instructions, faqs } = Astro.props;
 ---
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page text-tool-page">
@@ -33,11 +33,10 @@ const { tool, title, pageTitle, description, instructions, faqs, related } = Ast
       <h2>How to use this tool</h2>
       <ol>{instructions.map((instruction) => <li>{instruction}</li>)}</ol>
       <h2>Privacy</h2>
-      <p>Your text is processed in this browser and is not uploaded to Zeftora. Clear the input when finished, especially on a shared device.</p>
+      <p>Your text is processed in this browser and is not uploaded to our servers. Clear the input when finished, especially on a shared device.</p>
       <h2>Frequently asked questions</h2>
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
-      <h2>Related tools</h2>
-      <ul class="pdf-related">{related.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+      <RelatedTools />
     </article>
   </main>
 </SiteLayout>

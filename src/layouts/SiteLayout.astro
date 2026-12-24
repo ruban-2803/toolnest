@@ -13,7 +13,9 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description, pageName, applicationName, noindex = false } = Astro.props;
+const { title: rawTitle, description, pageName, applicationName, noindex = false } = Astro.props;
+// Tool pages pass a title without the brand; the configured brand name is appended here.
+const title = rawTitle.includes(SITE_NAME) ? rawTitle : `${rawTitle} | ${SITE_NAME}`;
 const requestedPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const canonicalPath = requestedPath === "/" ? "/" : `${requestedPath}/`;
 const canonicalUrl = new URL(canonicalPath, Astro.site).href;

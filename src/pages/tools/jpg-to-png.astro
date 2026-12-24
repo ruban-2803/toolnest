@@ -1,6 +1,6 @@
 ---
 import FileConverter from "../../components/FileConverter.astro";
-const title = "JPG to PNG Converter Online - Free Image Converter | Zeftora";
+const title = "JPG to PNG Converter Online - Free Image Converter";
 const description = "Convert JPG or JPEG images to PNG format online in your browser. Create a downloadable PNG copy without uploading your photo.";
 ---
 <FileConverter
@@ -17,11 +17,5 @@ const description = "Convert JPG or JPEG images to PNG format online in your bro
     { question: "Are JPG and JPEG different formats?", answer: "JPG and JPEG refer to the same image format. This tool accepts either file extension." },
     { question: "Will PNG conversion restore original image quality?", answer: "No. PNG stores the converted pixels without further lossy compression, but it cannot restore details already discarded by the source JPEG." },
     { question: "Does conversion upload my image?", answer: "No. Image decoding and conversion happen in your browser. Your selected file stays on your device." }
-  ]}
-  relatedTools={[
-    { href: "/tools/png-to-jpg/", label: "PNG to JPG" },
-    { href: "/tools/png-to-webp/", label: "PNG to WEBP" },
-    { href: "/tools/jpg-to-webp/", label: "JPG to WEBP" },
-    { href: "/tools/webp-to-jpg/", label: "WEBP to JPG" }
   ]}
 />

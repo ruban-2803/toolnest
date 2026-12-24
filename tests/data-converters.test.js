@@ -79,3 +79,18 @@ test("Converters reject empty and excessively large input", () => {
   assert.throws(() => yamlToJSON(""), /input is empty/u);
   assert.throws(() => xmlToJSON("x".repeat(1_000_001)), /too large/u);
 });
+
+test("each converter page's documented example matches the converter's real output", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const converters = { "json-to-yaml": jsonToYAML, "yaml-to-json": yamlToJSON, "json-to-xml": jsonToXML, "xml-to-json": xmlToJSON };
+  for (const [format, convert] of Object.entries(converters)) {
+    const page = await readFile(new URL(`../src/pages/tools/${format}.astro`, import.meta.url), "utf8");
+    // Props are written as JavaScript string literals: sampleInput={'...'}
+    const literal = (name) => {
+      const match = new RegExp(`${name}=\\{('(?:[^'\\\\]|\\\\.)*')\\}`, "u").exec(page);
+      assert.ok(match, `${format} page is missing ${name}`);
+      return Function(`"use strict"; return (${match[1]});`)();
+    };
+    assert.equal(convert(literal("sampleInput")).trimEnd(), literal("sampleOutput").trimEnd(), `${format} example is out of date`);
+  }
+});

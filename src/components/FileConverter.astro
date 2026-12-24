@@ -2,6 +2,7 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Icon from "./Icon.astro";
 import ToolFeedback from "./ToolFeedback.astro";
+import RelatedTools from "./RelatedTools.astro";
 
 interface Props {
   title: string;
@@ -14,10 +15,9 @@ interface Props {
   supported: string;
   instructions: string[];
   faqs: { question: string; answer: string }[];
-  relatedTools: { href: string; label: string }[];
 }
 
-const { title, pageTitle, description, format, accepted, fileLabel, details, supported, instructions, faqs, relatedTools } = Astro.props;
+const { title, pageTitle, description, format, accepted, fileLabel, details, supported, instructions, faqs } = Astro.props;
 const supportsBatch = ["png-to-jpg", "jpg-to-png", "png-to-webp", "jpg-to-webp", "webp-to-jpg"].includes(format);
 ---
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
@@ -60,9 +60,7 @@ const supportsBatch = ["png-to-jpg", "jpg-to-png", "png-to-webp", "jpg-to-webp",
       <p>{supported}</p>
       <h2>Frequently asked questions</h2>
       {faqs.map((faq) => <details class="pdf-faq"><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
-      <h2>Related converters</h2>
-      <ul class="pdf-related">{relatedTools.map((tool) => <li><a href={tool.href}>{tool.label}</a></li>)}</ul>
-      <a class="inline-link" href="/#image-tools">Explore all image tools</a>
+      <RelatedTools />
     </article>
   </main>
 </SiteLayout>

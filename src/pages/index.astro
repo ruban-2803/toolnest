@@ -1,70 +1,16 @@
 ---
 import Icon from "../components/Icon.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import { SITE_NAME } from "../config/site.js";
+import { getSearchText, getToolsInCategory, TOOL_CATEGORIES, TOOLS, toolHref } from "../config/tools.js";
 
-const title = "Free PDF, Image & Data Tools — Zeftora";
-const description = "Free PDF, image and data tools that process files directly in your browser without uploading them. Convert, manage, and format files privately with Zeftora.";
-const categories = [
-  {
-    id: "pdf-tools",
-    label: "PDF TOOLS",
-    title: "Work with PDFs, right in your browser.",
-    description: "Create, combine, organize, compress and convert PDF documents on your device.",
-    icon: "file-stack",
-    tools: [
-      { href: "/tools/image-to-pdf/", format: "IMAGES TO PDF", name: "Images to PDF", description: "Arrange JPG, PNG and WEBP images into a PDF.", terms: "jpg jpeg png webp pictures photos create" },
-      { href: "/tools/merge-pdf/", format: "PDF AND PDF", name: "Merge PDF", description: "Combine PDF files in the order you choose.", terms: "join combine append" },
-      { href: "/tools/split-pdf/", format: "PDF PAGES", name: "Split PDF", description: "Extract selected pages or ranges from a PDF.", terms: "extract separate divide pages" },
-      { href: "/tools/rotate-pdf/", format: "PDF ROTATION", name: "Rotate PDF", description: "Rotate PDF pages by 90°, 180° or 270°.", terms: "turn orientation clockwise" },
-      { href: "/tools/compress-pdf/", format: "PDF OPTIMIZATION", name: "Compress PDF", description: "Optimize a PDF for a smaller, easier-to-share file.", terms: "reduce size optimize shrink" },
-      { href: "/tools/pdf-to-jpg/", format: "PDF TO JPG", name: "PDF to JPG", description: "Render PDF pages as downloadable JPG images.", terms: "jpeg convert export pages" }
-    ]
-  },
-  {
-    id: "image-tools",
-    label: "IMAGE TOOLS",
-    title: "Make images fit your workflow.",
-    description: "Convert, resize and compress common image formats locally in your browser.",
-    icon: "image",
-    tools: [
-      { href: "/tools/png-to-jpg/", format: "PNG TO JPG", name: "PNG to JPG", description: "Convert PNG images to JPG with a white background.", terms: "jpeg convert transparency" },
-      { href: "/tools/jpg-to-png/", format: "JPG TO PNG", name: "JPG to PNG", description: "Convert JPG and JPEG images to PNG format.", terms: "jpeg convert" },
-      { href: "/tools/png-to-webp/", format: "PNG TO WEBP", name: "PNG to WEBP", description: "Convert PNG images to WEBP while keeping transparency.", terms: "convert" },
-      { href: "/tools/jpg-to-webp/", format: "JPG TO WEBP", name: "JPG to WEBP", description: "Create a WEBP image from JPG or JPEG.", terms: "convert" },
-      { href: "/tools/webp-to-jpg/", format: "WEBP TO JPG", name: "WEBP to JPG", description: "Convert WEBP images to widely compatible JPG.", terms: "jpeg convert" },
-      { href: "/tools/resize-image/", format: "IMAGE DIMENSIONS", name: "Resize Image", description: "Set image dimensions while keeping its proportions.", terms: "scale width height pixel" },
-      { href: "/tools/compress-image/", format: "IMAGE OPTIMIZATION", name: "Compress Image", description: "Reduce image file size with adjustable output quality.", terms: "optimize shrink jpg jpeg png webp" }
-    ]
-  },
-  {
-    id: "data-tools",
-    label: "DATA CONVERSION",
-    title: "Data Conversion Tools",
-    description: "Convert between CSV, JSON, YAML and XML with clear, predictable results.",
-    icon: "database",
-    tools: [
-      { href: "/tools/csv-to-json/", format: "CSV TO JSON", name: "CSV to JSON", description: "Turn CSV rows into JSON objects.", terms: "spreadsheet table data" },
-      { href: "/tools/json-to-csv/", format: "JSON TO CSV", name: "JSON to CSV", description: "Convert JSON objects into an escaped CSV table.", terms: "spreadsheet table data" },
-      { href: "/tools/json-to-yaml/", format: "JSON TO YAML", name: "JSON to YAML", description: "Validate JSON and turn it into readable YAML.", terms: "data config configuration" },
-      { href: "/tools/yaml-to-json/", format: "YAML TO JSON", name: "YAML to JSON", description: "Parse YAML and format it as JSON.", terms: "data config configuration" },
-      { href: "/tools/json-to-xml/", format: "JSON TO XML", name: "JSON to XML", description: "Convert JSON to XML and preserve value types.", terms: "data markup" },
-      { href: "/tools/xml-to-json/", format: "XML TO JSON", name: "XML to JSON", description: "Convert XML attributes, text and elements to JSON.", terms: "data markup" }
-    ]
-  },
-  {
-    id: "text-tools",
-    label: "TEXT UTILITIES",
-    title: "Useful text tools, without the fuss.",
-    description: "Count, clean and validate text with small browser-based utilities.",
-    icon: "text",
-    tools: [
-      { href: "/tools/word-counter/", format: "Aa", name: "Word Counter", description: "Count words, characters, and sentences.", terms: "text length writing count" },
-      { href: "/tools/text-formatter/", format: "Tt", name: "Text Formatter", description: "Change case, trim spaces, and clean up lines.", terms: "uppercase lowercase title case clean" },
-      { href: "/tools/json-formatter/", format: "{ }", name: "JSON Formatter", description: "Format, minify and validate JSON data.", terms: "developer pretty print validate minify" }
-    ]
-  }
-];
-const toolCount = categories.reduce((total, category) => total + category.tools.length, 0);
+const title = `Free PDF, Image & Data Tools — ${SITE_NAME}`;
+const description = `Free PDF, image and data tools that process files directly in your browser without uploading them. Convert, manage, and format files privately with ${SITE_NAME}.`;
+const categories = TOOL_CATEGORIES.map((category) => ({
+  ...category,
+  tools: getToolsInCategory(category.id)
+}));
+const toolCount = TOOLS.length;
 ---
 <SiteLayout title={title} description={description}>
   <main>
@@ -89,7 +35,7 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
         <div class="visual-orbit orbit-one"></div>
         <div class="visual-orbit orbit-two"></div>
         <div class="floating-card card-main">
-          <div class="mini-card-top"><span class="mini-dot"></span><span>ZEFTORA TOOLKIT</span></div>
+          <div class="mini-card-top"><span class="mini-dot"></span><span>{SITE_NAME.toUpperCase()} TOOLKIT</span></div>
           <div class="visual-heading">Your files stay <em>right here.</em></div>
           <div class="visual-tool-grid">
             <div class="visual-tool"><Icon name="file-stack" size={22} /><b>PDF tools</b><small>Manage documents</small></div>
@@ -102,7 +48,7 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
       </div>
     </section>
 
-    <section class="trust-strip" aria-label="How Zeftora works">
+    <section class="trust-strip" aria-label={`How ${SITE_NAME} works`}>
       <div><Icon name="shield" size={17} /> Files processed in your browser</div>
       <div><Icon name="file" size={17} /> No account needed</div>
       <div><Icon name="sparkles" size={17} /> No installation required</div>
@@ -130,10 +76,10 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
         <span class="category-icon"><Icon name={category.icon} size={24} /></span>
       </div>
       <div class="converter-grid">
-        {category.tools.map((tool) => <a class="converter-tile" data-searchable-tool data-search-text={`${tool.format} ${tool.name} ${tool.description} ${tool.terms} ${category.label}`} data-tool-id={tool.href.split("/").filter(Boolean).at(-1)} href={tool.href}>
+        {category.tools.map((tool) => <a class="converter-tile" data-searchable-tool data-search-text={getSearchText(tool)} data-tool-id={tool.id} href={toolHref(tool.id)}>
           <span class="converter-format">{tool.format}</span>
           <strong>{tool.name}</strong>
-          <span>{tool.description}</span>
+          <span>{tool.summary}</span>
           <span class="tool-card-arrow"><Icon name="arrow-up-right" size={17} /></span>
         </a>)}
       </div>
@@ -141,7 +87,7 @@ const toolCount = categories.reduce((total, category) => total + category.tools.
 
     <section class="about-section" id="about">
       <div class="about-mark"><Icon name="shield" size={30} /></div>
-      <div><div class="eyebrow">DESIGNED FOR EVERYDAY WORK</div><h2>Useful tools, <span>without the fuss.</span></h2><p>Choose a focused tool, make the change you need, and download the result. File-based tasks run on your device instead of being sent to a Zeftora application server.</p></div>
+      <div><div class="eyebrow">DESIGNED FOR EVERYDAY WORK</div><h2>Useful tools, <span>without the fuss.</span></h2><p>Choose a focused tool, make the change you need, and download the result. File-based tasks run on your device instead of being sent to an application server.</p></div>
     </section>
     <section class="final-cta">
       <div><div class="eyebrow">READY WHEN YOU ARE</div><h2>A little less busywork <span>starts here.</span></h2></div>

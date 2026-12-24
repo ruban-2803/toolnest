@@ -1,6 +1,6 @@
 ---
 import FileConverter from "../../components/FileConverter.astro";
-const title = "CSV to JSON Converter Online - Free Data Converter | Zeftora";
+const title = "CSV to JSON Converter Online - Free Data Converter";
 const description = "Convert a CSV table with a header row into formatted JSON objects. Quoted commas, escaped quotes, and embedded line breaks are handled in your browser.";
 ---
 <FileConverter
@@ -16,12 +16,6 @@ const description = "Convert a CSV table with a header row into formatted JSON o
   faqs={[
     { question: "Does the first CSV row become JSON keys?", answer: "Yes. Each value in the first row is used as a property name for objects created from the remaining rows." },
     { question: "Are commas inside quoted fields supported?", answer: "Yes. Commas and line breaks inside properly quoted fields are treated as part of the field value. Double quotes inside a quoted field must be escaped as two quotes." },
-    { question: "Is the CSV uploaded for conversion?", answer: "No. The file is read and parsed in your browser; its contents are not sent to Zeftora." }
-  ]}
-  relatedTools={[
-    { href: "/tools/json-to-csv/", label: "JSON to CSV" },
-    { href: "/tools/json-to-yaml/", label: "JSON to YAML" },
-    { href: "/tools/yaml-to-json/", label: "YAML to JSON" },
-    { href: "/tools/json-formatter/", label: "JSON Formatter" }
+    { question: "Is the CSV uploaded for conversion?", answer: "No. The file is read and parsed in your browser; its contents are not sent to our servers." }
   ]}
 />

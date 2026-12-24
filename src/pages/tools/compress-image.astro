@@ -3,7 +3,7 @@ import ImageOptimizer from "../../components/ImageOptimizer.astro";
 ---
 <ImageOptimizer
   mode="compress-image"
-  title="Compress Image Online - Reduce Image File Size | Zeftora"
+  title="Compress Image Online - Reduce Image File Size"
   pageTitle="Compress Image"
   description="Reduce an image's file size by choosing WEBP, JPG or PNG output and adjusting quality. Your image is processed locally in your browser."
   details="Re-encode a JPG, PNG or WEBP image as WEBP, JPG or PNG. Choose an output format and quality; the tool reports the generated file size and whether it is smaller than the original. Some files, especially already compressed images or PNG output, may not shrink."
@@ -12,10 +12,5 @@ import ImageOptimizer from "../../components/ImageOptimizer.astro";
     { question: "Will every image become smaller?", answer: "No. Results depend on the original format and image content. The tool reports the actual output size; PNG may be larger when re-encoded." },
     { question: "Does lower quality affect appearance?", answer: "For JPG and WEBP, lower quality generally reduces file size but can introduce visible artifacts. PNG is lossless and ignores the quality slider." },
     { question: "Does this upload my image?", answer: "No. The image is re-encoded locally in your browser." }
-  ]}
-  related={[
-    { href: "/tools/resize-image/", label: "Resize Image" },
-    { href: "/tools/webp-to-jpg/", label: "WEBP to JPG" },
-    { href: "/tools/png-to-webp/", label: "PNG to WEBP" }
   ]}
 />
