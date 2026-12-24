@@ -10,7 +10,7 @@ const popular = ["merge-pdf", "compress-pdf", "image-to-pdf", "png-to-jpg", "com
   .filter((tool) => tool !== undefined)
   .map((tool) => ({ href: toolHref(tool.id), label: tool.name }));
 ---
-<SiteLayout title={`Page not found — ${SITE_NAME}`} description="The page you were looking for could not be found." noindex>
+<SiteLayout title={`Page not found — ${SITE_NAME}`} description="The page you were looking for could not be found. Browse free PDF, image, data and text tools instead." noindex>
   <main class="content-page not-found-page">
     <header class="page-hero">
       <div class="eyebrow">ERROR 404</div>

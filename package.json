@@ -7,7 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test"
+    "test": "node --test",
+    "check:dist": "node scripts/check-dist.mjs",
+    "check": "npm test && npm run build && npm run check:dist"
   },
   "dependencies": {
     "astro": "^5.7.0",
@@ -16,5 +18,8 @@
     "js-yaml": "^5.5.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38"
+  },
+  "engines": {
+    "node": ">=20.3.0"
   }
 }

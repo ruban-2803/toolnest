@@ -26,8 +26,8 @@ Open the local URL printed by Astro (usually http://localhost:4321).
 
 ## Production build
 ```bash
-npm run build
-npm run preview
+npm run check     # tests + build + post-build health check
+npm run preview   # optional: browse the built site locally
 ```
 The static site is generated in `dist/`.
 
@@ -58,6 +58,14 @@ Cloudflare Web Analytics cannot record custom events, so these events go nowhere
 Events fired before the Umami script finishes loading are queued for up to 10 seconds. `PUBLIC_ANALYTICS_PROVIDER=custom` instead calls `window.zeftoraAnalyticsProvider(name, properties)`. Every event is also dispatched in the page as a `zeftora:analytics` browser event.
 
 To watch events while testing, run `localStorage.setItem("zeftora-analytics-debug", "1")` in the browser console and reload; events are then logged to the console.
+
+## Checks and monitoring
+
+- `npm test`: unit tests (converters, PDF helpers, search, registry, analytics privacy rules, feedback service).
+- `npm run check`: runs the tests, builds the site, then `npm run check:dist`, which inspects `dist/` for broken internal links and anchors, sitemap URLs without a page, redirects to missing pages, and pages that lost their canonical URL, title, description, Search Console tag or Cloudflare beacon. **Run this before every deployment.**
+- GitHub Actions (`.github/workflows/ci.yml`) runs the same checks on every push to GitHub. It never deploys.
+- In the browser, JavaScript errors and failed asset loads are reported as `client_error` / `asset_load_failed` events (at most five per page, without error messages), and every page reports its load time as `page_performance`. These reach a dashboard once event analytics is enabled (see Analytics). Cloudflare Web Analytics separately reports Core Web Vitals.
+- Uptime monitoring is not set up. Free options include an external monitor such as UptimeRobot, or a self-hosted Uptime Kuma on the Raspberry Pi later. Monitor `https://toolnest.rubiksruban.workers.dev/` and one tool page.
 
 ## Tool feedback
 

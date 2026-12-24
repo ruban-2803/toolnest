@@ -118,18 +118,29 @@ document.addEventListener("click", (event) => {
   trackEvent("file_downloaded", { toolId });
 }, true);
 
+// Lightweight error monitoring: report that something failed (never the
+// error message, which could contain file names), at most a few times per page.
+const MAX_ERROR_EVENTS_PER_PAGE = 5;
+let errorEventsSent = 0;
+function reportError(name, failureCategory) {
+  if (errorEventsSent >= MAX_ERROR_EVENTS_PER_PAGE) return;
+  errorEventsSent += 1;
+  trackEvent(name, { toolId, failureCategory });
+}
+
 window.addEventListener("error", (event) => {
   const target = event.target;
   if (target instanceof HTMLScriptElement || target instanceof HTMLLinkElement || target instanceof HTMLImageElement) {
-    trackEvent("asset_load_failed", { toolId, failureCategory: "resource_load" });
+    // Ignore blob: previews and blocked third-party analytics scripts (ad blockers).
+    const source = target.getAttribute("src") ?? target.getAttribute("href") ?? "";
+    if (source.startsWith("blob:") || /cloudflareinsights|umami/u.test(source)) return;
+    reportError("asset_load_failed", "resource_load");
     return;
   }
-  trackEvent("client_error", { toolId, failureCategory: "runtime_error" });
+  reportError("client_error", "runtime_error");
 }, true);
 
-window.addEventListener("unhandledrejection", () => {
-  trackEvent("client_error", { toolId, failureCategory: "runtime_error" });
-});
+window.addEventListener("unhandledrejection", () => reportError("client_error", "runtime_error"));
 
 window.addEventListener("load", () => {
   window.setTimeout(() => {
