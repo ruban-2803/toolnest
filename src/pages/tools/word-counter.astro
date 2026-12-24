@@ -5,10 +5,14 @@ import TextToolPage from "../../components/TextToolPage.astro";
   tool="counter"
   title="Word Counter Online - Count Words and Characters"
   pageTitle="Word and Character Counter"
-  description="Count words, characters, characters without spaces, and sentences as you type. Text analysis runs locally in your browser."
-  instructions={["Type or paste text into the field.", "Read the live word, character, and sentence counts below.", "Select Clear text to start over."]}
+  description="Count words, characters, sentences and paragraphs as you type, and see the estimated reading time. Your text stays in your browser."
+  details="Paste an essay, article, social media post or assignment to see its length instantly. The counter shows words, characters with and without spaces, sentences, paragraphs and an estimated reading time, updating as you type. It is handy for meeting essay word limits, keeping meta descriptions and posts within character limits, or checking how long a speech will take to read."
+  instructions={["Type or paste text into the field.", "Read the live word, character, sentence, paragraph and reading-time figures below.", "Select Clear text to start over."]}
   faqs={[
-    { question: "How are words counted?", answer: "Words are groups of non-whitespace characters separated by spaces or line breaks." },
+    { question: "How are words counted?", answer: "A word is any group of characters separated by spaces or line breaks, so hyphenated words such as \"well-known\" count as one word and numbers count as words." },
+    { question: "How is reading time calculated?", answer: "Reading time uses an average silent-reading speed of about 238 words per minute. Actual time varies with the reader and how technical the text is." },
+    { question: "Do characters include spaces?", answer: "The Characters total includes spaces and line breaks. No spaces shows the count with all whitespace removed, which some forms and platforms use instead." },
+    { question: "How are paragraphs and sentences detected?", answer: "Paragraphs are blocks of text separated by a blank line. Sentences end with a full stop, question mark or exclamation mark, so abbreviations such as \"e.g.\" can add extra sentences." },
     { question: "Is my text saved or uploaded?", answer: "No. The counter updates in your browser and does not upload or save your text." }
   ]}
 />

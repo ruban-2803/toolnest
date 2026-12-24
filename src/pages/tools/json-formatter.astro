@@ -3,9 +3,10 @@ import TextToolPage from "../../components/TextToolPage.astro";
 ---
 <TextToolPage
   tool="json"
-  title="JSON Formatter Online - Format, Minify and Validate JSON"
+  title="JSON Formatter and Validator - Format & Minify JSON"
   pageTitle="JSON Formatter and Validator"
-  description="Format, minify and validate JSON in your browser. Syntax errors are shown without uploading your data."
+  description="Format, beautify, minify and validate JSON in your browser. Syntax errors are explained instantly, and your data is never uploaded."
+  details="Paste minified or messy JSON to pretty-print it with two-space indentation, compress it to a single line, or simply check that it is valid. When the JSON is invalid, the browser's parser explains what went wrong so you can fix it quickly. Useful for API responses, configuration files and log entries."
   instructions={["Paste JSON into the input field.", "Select Format JSON, Minify or Validate.", "Copy the formatted result or clear the field to start over."]}
   faqs={[
     { question: "Does this formatter change JSON values?", answer: "Formatting and minifying parse and serialize JSON, preserving its values while changing whitespace." },

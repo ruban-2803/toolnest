@@ -6,8 +6,11 @@ import TextToolPage from "../../components/TextToolPage.astro";
   title="Text Formatter Online - Change Case and Clean Text"
   pageTitle="Text Formatter"
   description="Change text to uppercase, lowercase, title case or sentence case, and remove extra spaces or blank lines in your browser."
+  details="Clean up text copied from PDFs, emails or spreadsheets in one click. Convert it to UPPERCASE, lowercase, Title Case or Sentence case, collapse repeated spaces, trim the start and end of each line, or remove empty lines. The result replaces the text in the box, ready to copy."
   instructions={["Paste or type text in the input field.", "Choose a formatting action to transform the text.", "Copy the result or clear the field to begin again."]}
   faqs={[
+    { question: "What is the difference between Title Case and Sentence case?", answer: "Title Case capitalizes the first letter of every word, as in a headline. Sentence case lowercases the text and capitalizes only the first letter of each sentence." },
+    { question: "What does Remove extra spaces do?", answer: "It replaces runs of spaces and tabs with a single space and trims spaces from the start and end of every line, while keeping your line breaks." },
     { question: "Can I undo a formatting action?", answer: "Formatting replaces the text in the field. Keep a copy of the original if you may need it again." },
     { question: "Is text sent to a server?", answer: "No. Formatting takes place in your browser, and your text is not uploaded to our servers." }
   ]}

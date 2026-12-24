@@ -1,4 +1,5 @@
 import { getFailureCategory, trackEvent } from "./analytics.js";
+import { countText, formatReadingTime } from "./text-stats.js";
 
 const counterInput = document.querySelector("#counter-input");
 if (counterInput) {
@@ -8,15 +9,18 @@ if (counterInput) {
   const sentenceCount = document.querySelector("#sentence-count");
   const counterStatus = document.querySelector("#counter-status");
 
+  const paragraphCount = document.querySelector("#paragraph-count");
+  const readingTime = document.querySelector("#reading-time");
+
   function updateCounter() {
     const text = counterInput.value;
-    const trimmed = text.trim();
-    const words = trimmed ? trimmed.split(/\s+/u).length : 0;
-    const sentences = trimmed ? (trimmed.match(/[^.!?]+[.!?]+|[^.!?]+$/gu) || []).filter((sentence) => sentence.trim()).length : 0;
-    wordCount.textContent = words.toLocaleString();
-    charCount.textContent = text.length.toLocaleString();
-    noSpaceCount.textContent = text.replace(/\s/gu, "").length.toLocaleString();
-    sentenceCount.textContent = sentences.toLocaleString();
+    const stats = countText(text);
+    wordCount.textContent = stats.words.toLocaleString();
+    charCount.textContent = stats.characters.toLocaleString();
+    noSpaceCount.textContent = stats.charactersNoSpaces.toLocaleString();
+    sentenceCount.textContent = stats.sentences.toLocaleString();
+    if (paragraphCount) paragraphCount.textContent = stats.paragraphs.toLocaleString();
+    if (readingTime) readingTime.textContent = formatReadingTime(stats.readingMinutes);
     counterStatus.textContent = text.length ? `${text.length.toLocaleString()} characters analysed` : "Your text stays in this browser.";
   }
 

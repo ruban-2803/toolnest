@@ -3,6 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import Icon from "./Icon.astro";
 import ToolFeedback from "./ToolFeedback.astro";
 import RelatedTools from "./RelatedTools.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
 
 interface FAQ {
   question: string;
@@ -25,6 +26,7 @@ const isResize = mode === "resize-image";
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page">
     <header class="page-hero">
+      <Breadcrumbs />
       <div class="eyebrow">BROWSER-BASED IMAGE TOOL</div>
       <h1>{pageTitle}</h1>
       <p>{description}</p>

@@ -69,7 +69,7 @@ Page titles on tool pages are written without the brand name; the shared layout 
 
 `src/layouts/SiteLayout.astro` provides shared navigation, theme controls, metadata, analytics, and the footer. Public routes live under `src/pages/`; dedicated tools use `/tools/<tool-name>/`. Reusable interfaces are in `src/components/`, browser-side processing is in `src/scripts/`, and shared design tokens and styles are in `src/styles/`.
 
-Tool pages use canonical `/tools/<tool-name>/` URLs. Previous top-level PDF and data URLs redirect to their new locations through `astro.config.mjs`.
+Tool pages use canonical `/tools/<tool-name>/` URLs. Previous top-level PDF and data URLs are listed in `src/config/redirects.js`. The build turns that list into (1) a small HTML redirect page at each old URL and (2) `dist/_redirects`, which Cloudflare uses to answer the old URLs with a permanent HTTP 301 redirect. Keep `_redirects` in the uploaded `dist/` folder when deploying.
 
 The public sitemap is generated from Astro pages and helper logic:
 

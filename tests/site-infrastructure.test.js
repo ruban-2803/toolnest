@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { getFailureCategory, getFileSizeRange, sanitizeAnalyticsProperties } from "../src/scripts/analytics.js";
 import { addRecentTool, MAX_RECENT_TOOLS, normalizeRecentTools } from "../src/scripts/recent-tools.js";
 import { formatSitemapPath, isSitemapRoute } from "../src/scripts/sitemap-paths.js";
+import { buildRedirectsFile, REDIRECTS } from "../src/config/redirects.js";
 import { CLOUDFLARE_BEACON_TOKEN, GOOGLE_SITE_VERIFICATION } from "../src/config/site.js";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
@@ -80,14 +81,14 @@ test("static internal links resolve to a page, public asset, or configured redir
     findFiles(`${repositoryRoot}/src/pages`, ".astro"),
     findFiles(`${repositoryRoot}/src/pages`, ".astro").then((pages) => findFiles(`${repositoryRoot}/src/components`, ".astro").then((components) => [...pages, ...components])),
     findFiles(`${repositoryRoot}/public`, ""),
-    readFile(`${repositoryRoot}/astro.config.mjs`, "utf8")
+    Promise.resolve(REDIRECTS)
   ]);
   const routes = new Set(pageFiles.map((file) => {
     const relative = file.slice(`${repositoryRoot}/src/pages/`.length).replaceAll("\\", "/");
     return formatSitemapPath(`./${relative}`);
   }));
   const assets = new Set(publicFiles.map((file) => `/${file.slice(`${repositoryRoot}/public/`.length).replaceAll("\\", "/")}`));
-  const redirects = new Map([...config.matchAll(/"([^"]+)":\s*"([^"]+)"/gu)].map(([, from, to]) => [from, to]));
+  const redirects = new Map(Object.entries(config));
   const hrefPattern = /\bhref\s*=\s*["'](\/[^"']*)["']|\bhref\s*:\s*["'](\/[^"']*)["']/gu;
   const brokenLinks = [];
 
@@ -123,4 +124,15 @@ test("the shared layout keeps Search Console verification and Cloudflare Web Ana
 test("password errors are categorised before generic read errors", () => {
   assert.equal(getFailureCategory(new Error('"a.pdf" is password-protected. Remove the password in your PDF reader, then try again.')), "password_protected");
   assert.equal(getFailureCategory(new Error('Could not read "a.pdf". Make sure it is a valid, unencrypted PDF file.')), "decode_failed");
+});
+
+test("Cloudflare _redirects rules send every old URL to an existing tool page with 301", () => {
+  const rules = buildRedirectsFile().split("\n").filter((line) => line && !line.startsWith("#"));
+  assert.equal(rules.length, Object.keys(REDIRECTS).length * 2);
+  for (const rule of rules) {
+    const [from, to, status] = rule.split(" ");
+    assert.equal(status, "301");
+    assert.match(to, /^\/tools\/[a-z0-9-]+\/$/u);
+    assert.ok(from.startsWith("/") && !from.startsWith("/tools/"));
+  }
 });

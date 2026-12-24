@@ -3,6 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import Icon from "./Icon.astro";
 import ToolFeedback from "./ToolFeedback.astro";
 import RelatedTools from "./RelatedTools.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
 import { PDF_LIMITS } from "../scripts/pdf-helpers.js";
 
 const MB = 1024 * 1024;
@@ -35,6 +36,7 @@ const pageTitle = isImages ? "Images to PDF" : isMerge ? "Merge PDF Files" : isS
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page pdf-tool-page">
     <header class="page-hero">
+      <Breadcrumbs />
       <div class="eyebrow">{eyebrow}</div>
       <h1>{tool === "images-to-pdf" ? "Images to PDF" : tool === "merge-pdf" ? "Merge PDF files" : tool === "split-pdf" ? "Split PDF pages" : "Rotate PDF pages"}</h1>
       <p>{description}</p>

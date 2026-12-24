@@ -1,17 +1,21 @@
+import { writeFile } from "node:fs/promises";
 import { defineConfig } from "astro/config";
 import { SITE_ORIGIN } from "./src/config/site.js";
+import { buildRedirectsFile, REDIRECTS } from "./src/config/redirects.js";
+
+/** Writes dist/_redirects so Cloudflare answers old URLs with HTTP 301. */
+const cloudflareRedirects = {
+  name: "cloudflare-redirects",
+  hooks: {
+    "astro:build:done": async ({ dir }) => {
+      await writeFile(new URL("_redirects", dir), buildRedirectsFile());
+    }
+  }
+};
 
 export default defineConfig({
   site: SITE_ORIGIN,
   output: "static",
-  redirects: {
-    "/image-to-pdf/": "/tools/image-to-pdf/",
-    "/merge-pdf/": "/tools/merge-pdf/",
-    "/split-pdf/": "/tools/split-pdf/",
-    "/rotate-pdf/": "/tools/rotate-pdf/",
-    "/json-to-yaml/": "/tools/json-to-yaml/",
-    "/yaml-to-json/": "/tools/yaml-to-json/",
-    "/json-to-xml/": "/tools/json-to-xml/",
-    "/xml-to-json/": "/tools/xml-to-json/"
-  }
+  redirects: REDIRECTS,
+  integrations: [cloudflareRedirects]
 });

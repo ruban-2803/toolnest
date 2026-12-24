@@ -2,6 +2,7 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import ToolFeedback from "./ToolFeedback.astro";
 import RelatedTools from "./RelatedTools.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
 
 interface FAQ {
   question: string;
@@ -42,6 +43,7 @@ const otherDirection = format === "json-to-yaml" ? { href: "/tools/yaml-to-json/
 <SiteLayout title={title} description={description} pageName={pageTitle} applicationName={pageTitle}>
   <main class="content-page converter-page data-converter-page">
     <header class="page-hero">
+      <Breadcrumbs />
       <div class="eyebrow">{eyebrow}</div>
       <h1>{pageTitle}</h1>
       <p>{description}</p>
