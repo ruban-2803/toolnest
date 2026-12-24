@@ -23,7 +23,7 @@ export const TOOL_CATEGORIES = [
   {
     id: "data-tools",
     label: "DATA CONVERSION",
-    title: "Data Conversion Tools",
+    title: "Convert data between formats.",
     description: "Convert between CSV, JSON, YAML and XML with clear, predictable results.",
     icon: "database",
     allLabel: "Explore all data converters"

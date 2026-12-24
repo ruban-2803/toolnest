@@ -11,6 +11,9 @@ const categories = TOOL_CATEGORIES.map((category) => ({
   tools: getToolsInCategory(category.id)
 }));
 const toolCount = TOOLS.length;
+const popularTools = ["merge-pdf", "compress-pdf", "image-to-pdf", "png-to-jpg", "resize-image"]
+  .map((id) => TOOLS.find((tool) => tool.id === id))
+  .filter((tool) => tool !== undefined);
 ---
 <SiteLayout title={title} description={description}>
   <main>
@@ -19,17 +22,15 @@ const toolCount = TOOLS.length;
         <div class="eyebrow"><span class="eyebrow-dot"></span> PRIVATE, BROWSER-BASED UTILITIES</div>
         <h1>Free PDF, image &amp; data tools <span>that never upload your files.</span></h1>
         <p class="hero-description">Convert, manage and format files directly in your browser. Your files stay on your device while you get useful work done without installing software.</p>
-        <div class="hero-actions">
-          <a class="primary-button" href="#tools">Explore all tools <Icon name="arrow-right" size={17} /></a>
-        </div>
         <form class="tool-search" role="search" action="#tools">
           <label class="sr-only" for="tool-search-input">Search all tools</label>
           <Icon name="search" size={23} />
-          <input id="tool-search-input" type="search" placeholder="Search PDF, image, data or text tools" autocomplete="off" />
+          <input id="tool-search-input" type="search" placeholder="Search tools, e.g. jpg to pdf" autocomplete="off" />
           <button class="search-clear" id="tool-search-clear" type="button" aria-label="Clear tool search" hidden>Clear</button>
           <button type="submit">Find a tool</button>
         </form>
         <p class="search-results-status" id="tool-search-status" role="status" aria-live="polite">Browse {toolCount} tools or search by task.</p>
+        <p class="hero-quick-links">Popular: {popularTools.map((tool, index) => <>{index > 0 && " · "}<a href={toolHref(tool.id)}>{tool.name}</a></>)}</p>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="visual-orbit orbit-one"></div>
@@ -48,11 +49,6 @@ const toolCount = TOOLS.length;
       </div>
     </section>
 
-    <section class="trust-strip" aria-label={`How ${SITE_NAME} works`}>
-      <div><Icon name="shield" size={17} /> Files processed in your browser</div>
-      <div><Icon name="file" size={17} /> No account needed</div>
-      <div><Icon name="sparkles" size={17} /> No installation required</div>
-    </section>
 
     <section class="recent-tools" data-recent-tools hidden aria-labelledby="recent-tools-heading">
       <div class="recent-tools-heading">
